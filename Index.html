@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Control Financiero Multinegocio</title>
+    <style>
+        :root {
+            --primary: #1E4620;
+            --primary-light: #E8F5E9;
+            --accent: #2E7D32;
+            --danger: #C62828;
+            --danger-light: #FFEBEE;
+            --success: #2E7D32;
+            --success-light: #E8F5E9;
+            --warning-bg: #FFF3E0;
+            --warning-text: #E65100;
+            --invest-bg: #E3F2FD;
+            --invest-text: #0D47A1;
+            --bg: #F4F6F4;
+            --text: #333333;
+            --border: #D3D3D3;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 10px;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        h2, h3 {
+            color: var(--primary);
+            text-align: center;
+            margin-top: 5px;
+        }
+        .business-bar {
+            background: #e8ede8;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        .summary-box {
+            background-color: var(--primary-light);
+            border-left: 5px solid var(--primary);
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        .invest-box {
+            background-color: var(--invest-bg);
+            border-left: 5px solid var(--invest-text);
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        .invest-box h3, .summary-box h3 {
+            margin: 0 0 3px 0;
+            font-size: 0.95rem;
+        }
+        .invest-box h3 { color: var(--invest-text); }
+        .summary-box h3 { color: var(--primary); }
+        .big-number {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--accent);
+        }
+        .big-invest-number {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--invest-text);
+        }
+        .form-section {
+            background: #fafafa;
+            border: 1px solid var(--border);
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        .form-group {
+            margin-bottom: 10px;
+        }
+        label {
+            display: block;
+            font-weight: bold;
+            font-size: 0.85rem;
+            margin-bottom: 4px;
+            color: #555;
+        }
+        input, select {
+            width: 100%;
+            padding: 9px;
+            box-sizing: border-box;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.95rem;
+        }
+        .btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px;
+            width: 100%;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 5px;
+        }
+        .btn:active {
+            background-color: var(--accent);
+        }
+        .btn-danger {
+            background-color: var(--danger);
+            color: white;
+            border: none;
+            padding: 5px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.75rem;
+        }
+        .btn-small {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            white-space: nowrap;
+        }
+        .alert-box {
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-weight: bold;
+            text-align: center;
+            display: none;
+        }
+        .alert-success {
+            background-color: var(--success-light);
+            color: var(--success);
+            border: 1px solid var(--success);
+        }
+        .alert-warning {
+            background-color: var(--warning-bg);
+            color: var(--warning-text);
+            border: 1px solid var(--warning-text);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            font-size: 0.85rem;
+        }
+        th, td {
+            padding: 7px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+        th {
+            background-color: var(--primary);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>📊 Control Financiero Multinegocio</h2>
+
+    <!-- SELECTOR Y CREACIÓN DE NEGOCIOS -->
+    <div class="business-bar">
+        <div style="flex-grow: 1;">
+            <label for="selectNegocio" style="margin-bottom:2px; font-size:0.75rem;">Negocio Activo:</label>
+            <select id="selectNegocio" onchange="cambiarNegocioActive()"></select>
+        </div>
+        <div style="padding-top: 15px;">
+            <button class="btn-small" onclick="abrirModalNuevoNegocio()">+ Nuevo</button>
+        </div>
+    </div>
+
+    <!-- Resumen de Meta -->
+    <div class="summary-box">
+        <h3>Meta Necesaria por Día</h3>
+        <div class="big-number" id="metaDiaria">Q 0.00</div>
+        <p style="margin: 3px 0 0 0; font-size: 0.8rem; color: #666;" id="infoTotal">Total Gastos Mensuales: Q 0.00</p>
+    </div>
+
+    <!-- Fondo de Inversión Acumulado -->
+    <div class="invest-box">
+        <h3>Fondo Acumulado para Inversión</h3>
+        <div class="big-invest-number" id="fondoInversion">Q 0.00</div>
+        <p style="margin: 3px 0 0 0; font-size: 0.75rem; color: #555;">Suma de excesos sobre la meta diaria</p>
+    </div>
+
+    <!-- Configuración Días -->
+    <div class="form-group">
+        <label for="diasTrabajo">Días a trabajar en el mes:</label>
+        <input type="number" id="diasTrabajo" value="26" min="1" max="31" oninput="actualizarDiasTrabajo()">
+    </div>
+
+    <!-- SECCIÓN: REGISTRAR INGRESO DIARIO -->
+    <div class="form-section">
+        <h3>Registrar Venta / Ingreso de Hoy</h3>
+        <div class="form-group">
+            <label for="montoIngreso">¿Cuánto ingresó hoy? (Q):</label>
+            <input type="number" id="montoIngreso" step="0.01" placeholder="Ej. 350.00">
+        </div>
+        <button class="btn" onclick="registrarIngresoHoy()">Guardar y Evaluar Día</button>
+        
+        <div id="alertaDia" class="alert-box"></div>
+    </div>
+
+    <!-- SECCIÓN: GASTOS MENSUALES -->
+    <div class="form-section">
+        <h3>Gastos Fijos Mensuales</h3>
+        <div class="form-group">
+            <label for="nombreGasto">Nombre del Gasto:</label>
+            <input type="text" id="nombreGasto" placeholder="Ej. Alquiler, Luz, Proveedor">
+        </div>
+        <div class="form-group">
+            <label for="montoGasto">Monto Mensual (Q):</label>
+            <input type="number" id="montoGasto" step="0.01" placeholder="Ej. 1500.00">
+        </div>
+        <button class="btn" style="background-color: #333;" onclick="agregarGasto()">Añadir Gasto</button>
+
+        <table id="tablaGastos">
+            <thead>
+                <tr>
+                    <th>Gasto</th>
+                    <th>Monto (Q)</th>
+                    <th>Quitar</th>
+                </tr>
+            </thead>
+            <tbody id="listaGastos"></tbody>
+        </table>
+    </div>
+
+    <!-- SECCIÓN: HISTORIAL DE INGRESOS -->
+    <div class="form-section">
+        <h3>Historial de Ingresos Diarios</h3>
+        <table id="tablaIngresos">
+            <thead>
+                <tr>
+                    <th>Registro</th>
+                    <th>Monto (Q)</th>
+                    <th>Estado / Exceso</th>
+                    <th>Acción</th>
+                </tr>
+            </thead>
+            <tbody id="listaIngresos"></tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    // Estructura de datos global para múltiples negocios
+    let datosNegocios = JSON.parse(localStorage.getItem('multinegocios_fin')) || {
+        "Farmacia": { dias: 26, gastos: [], ingresos: [] }
+    };
+    
+    let negocioActual = localStorage.getItem('negocio_activo') || Object.keys(datosNegocios)[0];
+    if (!datosNegocios[negocioActual]) {
+        negocioActual = Object.keys(datosNegocios)[0];
+    }
+
+    function guardarTodo() {
+        localStorage.setItem('multinegocios_fin', JSON.stringify(datosNegocios));
+        localStorage.setItem('negocio_activo', negocioActual);
+        calcularTodo();
+    }
+
+    function inicializarSelector() {
+        const select = document.getElementById('selectNegocio');
+        select.innerHTML = '';
+        for (let neg in datosNegocios) {
+            let opt = document.createElement('option');
+            opt.value = neg;
+            opt.textContent = neg;
+            if (neg === negocioActual) opt.selected = true;
+            select.appendChild(opt);
+        }
+    }
+
+    function cambiarNegocioActive() {
+        const select = document.getElementById('selectNegocio');
+        negocioActual = select.value;
+        localStorage.setItem('negocio_activo', negocioActual);
+        document.getElementById('alertaDia').style.display = 'none';
+        cargarDatosNegocioActual();
+    }
+
+    function abrirModalNuevoNegocio() {
+        let nombreNuevo = prompt("Ingresa el nombre del nuevo negocio o proyecto (Ej. Tienda, Servicios):");
+        if (nombreNuevo && nombreNuevo.trim() !== "") {
+            nombreNuevo = nombreNuevo.trim();
+            if (datosNegocios[nombreNuevo]) {
+                alert("Ese negocio ya existe.");
+                return;
+            }
+            datosNegocios[nombreNuevo] = { dias: 26, gastos: [], ingresos: [] };
+            negocioActual = nombreNuevo;
+            guardarTodo();
+            inicializarSelector();
+            cargarDatosNegocioActual();
+        }
+    }
+
+    function cargarDatosNegocioActual() {
+        let currentData = datosNegocios[negocioActual];
+        document.getElementById('diasTrabajo').value = currentData.dias || 26;
+        calcularTodo();
+    }
+
+    function actualizarDiasTrabajo() {
+        let dias = parseFloat(document.getElementById('diasTrabajo').value) || 26;
+        datosNegocios[negocioActual].dias = dias;
+        guardarTodo();
+    }
+
+    function agregarGasto() {
+        const nombre = document.getElementById('nombreGasto').value.trim();
+        const monto = parseFloat(document.getElementById('montoGasto').value);
+
+        if (!nombre || isNaN(monto) || monto <= 0) {
+            alert("Completa el nombre y monto del gasto correctamente.");
+            return;
+        }
+
+        datosNegocios[negocioActual].gastos.push({ nombre, monto });
+        document.getElementById('nombreGasto').value = '';
+        document.getElementById('montoGasto').value = '';
+        guardarTodo();
+    }
+
+    function eliminarGasto(index) {
+        datosNegocios[negocioActual].gastos.splice(index, 1);
+        guardarTodo();
+    }
+
+    function registrarIngresoHoy() {
+        const monto = parseFloat(document.getElementById('montoIngreso').value);
+        if (isNaN(monto) || monto < 0) {
+            alert("Ingresa un monto válido.");
+            return;
+        }
+
+        const diasTrabajo = datosNegocios[negocioActual].dias;
+        let totalMensual = datosNegocios[negocioActual].gastos.reduce((sum, g) => sum + g.monto, 0);
+        const metaDiaria = diasTrabajo > 0 ? totalMensual / diasTrabajo : 0;
+
+        datosNegocios[negocioActual].ingresos.push({ monto, meta: metaDiaria, fecha: new Date().toLocaleDateString() });
+        document.getElementById('montoIngreso').value = '';
+        guardarTodo();
+        mostrarAlertaResultado(monto, metaDiaria);
+    }
+
+    function eliminarIngreso(index) {
+        datosNegocios[negocioActual].ingresos.splice(index, 1);
+        guardarTodo();
+        document.getElementById('alertaDia').style.display = 'none';
+    }
+
+    function mostrarAlertaResultado(ingreso, meta) {
+        const box = document.getElementById('alertaDia');
+        box.style.display = 'block';
+        
+        if (ingreso >= meta) {
+            const extra = ingreso - meta;
+            box.className = "alert-box alert-success";
+            box.innerHTML = `🎉 ¡Meta superada en ${negocioActual}! Se sumaron Q ${extra.toFixed(2)} al fondo de inversión.`;
+        } else {
+            const faltante = meta - ingreso;
+            box.className = "alert-box alert-warning";
+            box.innerHTML = `⚠️ Hoy faltaron Q ${faltante.toFixed(2)} para la meta en ${negocioActual}. ¡A recuperar mañana!`;
+        }
+    }
+
+    function calcularTodo() {
+        let currentData = datosNegocios[negocioActual];
+        let totalMensual = currentData.gastos.reduce((sum, g) => sum + g.monto, 0);
+        const diasTrabajo = currentData.dias || 26;
+        const metaDiaria = diasTrabajo > 0 ? totalMensual / diasTrabajo : 0;
+
+        document.getElementById('metaDiaria').innerText = "Q " + metaDiaria.toFixed(2);
+        document.getElementById('infoTotal').innerText = `Total Gastos (${negocioActual}): Q ${totalMensual.toFixed(2)} (dividido en ${diasTrabajo} días)`;
+
+        // Calcular fondo de inversión
+        let totalInversion = 0;
+        currentData.ingresos.forEach(ing => {
+            if (ing.monto > ing.meta) {
+                totalInversion += (ing.monto - ing.meta);
+            }
+        });
+        document.getElementById('fondoInversion').innerText = "Q " + totalInversion.toFixed(2);
+
+        // Renderizar tabla gastos
+        const tbodyG = document.getElementById('listaGastos');
+        tbodyG.innerHTML = '';
+        currentData.gastos.forEach((g, i) => {
+            tbodyG.innerHTML += `<tr><td>${g.nombre}</td><td>Q ${g.monto.toFixed(2)}</td><td><button class="btn-danger" onclick="eliminarGasto(${i})">X</button></td></tr>`;
+        });
+
+        // Renderizar tabla ingresos
+        const tbodyI = document.getElementById('listaIngresos');
+        tbodyI.innerHTML = '';
+        currentData.ingresos.forEach((ing, i) => {
+            let detalle = "";
+            if (ing.monto >= ing.meta) {
+                let exceso = ing.monto - ing.meta;
+                detalle = `<span style="color:var(--success)">✅ +Q ${exceso.toFixed(2)} inv.</span>`;
+            } else {
+                let falta = ing.meta - ing.monto;
+                detalle = `<span style="color:var(--danger)">⚠️ -Q ${falta.toFixed(2)}</span>`;
+            }
+            tbodyI.innerHTML += `<tr><td>Día ${i+1}</td><td>Q ${ing.monto.toFixed(2)}</td><td>${detalle}</td><td><button class="btn-danger" onclick="eliminarIngreso(${i})">X</button></td></tr>`;
+        });
+    }
+
+    // Inicializar al cargar
+    window.onload = function() {
+        inicializarSelector();
+        cargarDatosNegocioActual();
+    };
+</script>
+
+</body>
+</html>
