@@ -125,6 +125,7 @@
               <p class="text-[11px] text-indigo-700 mt-1">5% SAT: <strong id="oPreviewSat">Q 0.00</strong></p>
             </div>
             <input id="oNota" type="text" placeholder="Nota (ej. Reparaciones, copias)" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+            <p id="oEstadoMsg" class="text-xs font-semibold hidden"></p>
             <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-xl text-sm">Guardar Venta</button>
           </form>
         </div>
@@ -252,6 +253,7 @@
               <p class="text-[11px] text-indigo-700 mt-1">5% SAT: <strong id="fPreviewSat">Q 0.00</strong></p>
             </div>
             <input id="fNota" type="text" placeholder="Nota (ej. Cierre del día)" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+            <p id="fEstadoMsg" class="text-xs font-semibold hidden"></p>
             <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-sm">Guardar Cierre</button>
           </form>
         </div>
@@ -421,7 +423,7 @@
     import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
     import {
       initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
-      collection, addDoc, onSnapshot, query, orderBy, deleteDoc, doc, updateDoc
+      collection, onSnapshot, query, orderBy, deleteDoc, doc, updateDoc, writeBatch
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const ADMIN_USER = "administrador";
@@ -450,6 +452,24 @@
       const el = document.getElementById(id);
       if (el) el.value = hoyISO();
     });
+
+    async function guardarLoteMovimientos(movimientos) {
+      const batch = writeBatch(db);
+      const colRef = collection(db, "movimientos");
+      movimientos.forEach((m) => {
+        const ref = doc(colRef);
+        batch.set(ref, m);
+      });
+      await batch.commit();
+    }
+
+    function mostrarEstado(id, texto, esError = false) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = texto;
+      el.className = `text-xs font-semibold ${esError ? "text-red-600" : "text-emerald-700"}`;
+      el.classList.remove("hidden");
+    }
 
     function actualizarPreviewFarma() {
       const cierre = parseFloat(document.getElementById("fCierreTotal").value) || 0;
@@ -617,7 +637,13 @@
 
       document.querySelectorAll("[data-del]").forEach(btn => {
         btn.addEventListener("click", async () => {
-          if (confirm("¿Eliminar este movimiento?")) await deleteDoc(doc(db, "movimientos", btn.dataset.del));
+          if (confirm("¿Eliminar este movimiento?")) {
+            try {
+              await deleteDoc(doc(db, "movimientos", btn.dataset.del));
+            } catch (err) {
+              alert("No se pudo eliminar: " + err.message);
+            }
+          }
         });
       });
 
@@ -689,7 +715,7 @@
       });
     }
 
-    // OSMOTEC handlers
+    // OSMOTEC handlers (atómicos con writeBatch)
     document.getElementById("formOsmoVenta").addEventListener("submit", async (e) => {
       e.preventDefault();
       const fecha = document.getElementById("oFecha").value;
@@ -698,12 +724,21 @@
       const sat = parseFloat(document.getElementById("oSat").value) || 0;
       const nota = document.getElementById("oNota").value || "Cierre diario";
 
-      if (ef > 0) await addDoc(collection(db, "movimientos"), { fecha, negocio: "osmotec", cuenta: "caja", categoria: "venta", monto: ef, montoSat: sat, nota: `Efectivo: ${nota}` });
-      if (ban > 0) await addDoc(collection(db, "movimientos"), { fecha, negocio: "osmotec", cuenta: "banrural", categoria: "venta", monto: ban, montoSat: ef > 0 ? 0 : sat, nota: `Banrural: ${nota}` });
-      if (ef === 0 && ban === 0 && sat > 0) await addDoc(collection(db, "movimientos"), { fecha, negocio: "osmotec", cuenta: "caja", categoria: "solo_sat", monto: 0, montoSat: sat, nota: `SAT: ${nota}` });
-      e.target.reset();
-      document.getElementById("oFecha").value = hoyISO();
-      document.getElementById("oPreviewSat").textContent = "Q 0.00";
+      const lote = [];
+      if (ef > 0) lote.push({ fecha, negocio: "osmotec", cuenta: "caja", categoria: "venta", monto: ef, montoSat: sat, nota: `Efectivo: ${nota}` });
+      if (ban > 0) lote.push({ fecha, negocio: "osmotec", cuenta: "banrural", categoria: "venta", monto: ban, montoSat: ef > 0 ? 0 : sat, nota: `Banrural: ${nota}` });
+      if (ef === 0 && ban === 0 && sat > 0) lote.push({ fecha, negocio: "osmotec", cuenta: "caja", categoria: "solo_sat", monto: 0, montoSat: sat, nota: `SAT: ${nota}` });
+      if (lote.length === 0) return;
+
+      try {
+        await guardarLoteMovimientos(lote);
+        mostrarEstado("oEstadoMsg", `Guardado: Caja ${Q(ef)} | Banrural ${Q(ban)}`);
+        e.target.reset();
+        document.getElementById("oFecha").value = hoyISO();
+        document.getElementById("oPreviewSat").textContent = "Q 0.00";
+      } catch (err) {
+        mostrarEstado("oEstadoMsg", "Error al guardar en Firestore: " + err.message, true);
+      }
     });
 
     document.getElementById("formOsmoDeposito").addEventListener("submit", async (e) => {
@@ -711,10 +746,16 @@
       const fecha = document.getElementById("odFecha").value;
       const monto = parseFloat(document.getElementById("odMonto").value) || 0;
       const nota = document.getElementById("odNota").value || "Depósito Banrural";
-      await addDoc(collection(db, "movimientos"), { fecha, negocio: "osmotec", cuenta: "caja", categoria: "deposito", monto: -monto, montoSat: 0, nota: `Retiro de caja para depósito: ${nota}` });
-      await addDoc(collection(db, "movimientos"), { fecha, negocio: "osmotec", cuenta: "banrural", categoria: "deposito", monto, montoSat: 0, nota: `Depósito desde caja: ${nota}` });
-      e.target.reset();
-      document.getElementById("odFecha").value = hoyISO();
+      try {
+        await guardarLoteMovimientos([
+          { fecha, negocio: "osmotec", cuenta: "caja", categoria: "deposito", monto: -monto, montoSat: 0, nota: `Retiro de caja para depósito: ${nota}` },
+          { fecha, negocio: "osmotec", cuenta: "banrural", categoria: "deposito", monto, montoSat: 0, nota: `Depósito desde caja: ${nota}` }
+        ]);
+        e.target.reset();
+        document.getElementById("odFecha").value = hoyISO();
+      } catch (err) {
+        alert("Error al registrar depósito Banrural: " + err.message);
+      }
     });
 
     document.getElementById("formOsmoSalida").addEventListener("submit", async (e) => {
@@ -722,21 +763,34 @@
       const cuenta = document.getElementById("osCuenta").value;
       const monto = parseFloat(document.getElementById("osMonto").value) || 0;
       const nota = document.getElementById("osNota").value;
-      await addDoc(collection(db, "movimientos"), { fecha: hoyISO(), negocio: "osmotec", cuenta, categoria: "gasto", monto: -monto, montoSat: 0, nota });
-      e.target.reset();
+      try {
+        await guardarLoteMovimientos([
+          { fecha: hoyISO(), negocio: "osmotec", cuenta, categoria: "gasto", monto: -monto, montoSat: 0, nota }
+        ]);
+        e.target.reset();
+      } catch (err) {
+        alert("Error al guardar gasto OSMOTEC: " + err.message);
+      }
     });
 
     document.getElementById("formFiado").addEventListener("submit", async (e) => {
       e.preventDefault();
       const monto = parseFloat(document.getElementById("fiMonto").value) || 0;
-      await addDoc(collection(db, "fiados_osmotec"), {
-        fecha: document.getElementById("fiFecha").value,
-        proveedor: document.getElementById("fiProveedor").value,
-        detalle: document.getElementById("fiDetalle").value,
-        total: monto, saldo: monto
-      });
-      e.target.reset();
-      document.getElementById("fiFecha").value = hoyISO();
+      try {
+        const batch = writeBatch(db);
+        const ref = doc(collection(db, "fiados_osmotec"));
+        batch.set(ref, {
+          fecha: document.getElementById("fiFecha").value,
+          proveedor: document.getElementById("fiProveedor").value,
+          detalle: document.getElementById("fiDetalle").value,
+          total: monto, saldo: monto
+        });
+        await batch.commit();
+        e.target.reset();
+        document.getElementById("fiFecha").value = hoyISO();
+      } catch (err) {
+        alert("Error al guardar fiado: " + err.message);
+      }
     });
 
     document.getElementById("cancelarAbono").addEventListener("click", () => document.getElementById("modalAbono").classList.add("hidden"));
@@ -748,12 +802,20 @@
       const monto = parseFloat(document.getElementById("abonoMonto").value) || 0;
       const cuenta = document.getElementById("abonoCuenta").value;
       const fecha = document.getElementById("abonoFecha").value;
-      await updateDoc(doc(db, "fiados_osmotec", id), { saldo: Math.max(0, Number(item.saldo) - monto) });
-      await addDoc(collection(db, "movimientos"), { fecha, negocio: "osmotec", cuenta, categoria: "pago_fiado", monto: -monto, montoSat: 0, nota: `Abono fiado: ${item.proveedor}` });
-      document.getElementById("modalAbono").classList.add("hidden");
+      try {
+        const batch = writeBatch(db);
+        batch.update(doc(db, "fiados_osmotec", id), { saldo: Math.max(0, Number(item.saldo) - monto) });
+        batch.set(doc(collection(db, "movimientos")), {
+          fecha, negocio: "osmotec", cuenta, categoria: "pago_fiado", monto: -monto, montoSat: 0, nota: `Abono fiado: ${item.proveedor}`
+        });
+        await batch.commit();
+        document.getElementById("modalAbono").classList.add("hidden");
+      } catch (err) {
+        alert("Error al registrar abono: " + err.message);
+      }
     });
 
-    // Farmahorro handlers (Cierre Total - POS => Caja; POS - 3% => BAC)
+    // Farmahorro handlers (atómicos con writeBatch: Cierre Total - POS => Caja; POS - 3% => BAC)
     document.getElementById("formFarmaVenta").addEventListener("submit", async (e) => {
       e.preventDefault();
       const fecha = document.getElementById("fFecha").value;
@@ -763,14 +825,15 @@
       const nota = document.getElementById("fNota").value || "Cierre diario";
 
       if (posInput > cierre) {
-        alert("El monto POS BAC no puede ser mayor que el Total de Cierre del día.");
+        mostrarEstado("fEstadoMsg", "El monto POS BAC no puede ser mayor que el Total de Cierre del día.", true);
         return;
       }
 
       const efectivoCaja = Math.max(0, cierre - posInput);
+      const lote = [];
 
       if (efectivoCaja > 0) {
-        await addDoc(collection(db, "movimientos"), {
+        lote.push({
           fecha, negocio: "farmahorro", cuenta: "caja", categoria: "venta",
           monto: efectivoCaja, montoSat: sat, nota: `Efectivo vueltos: ${nota}`
         });
@@ -778,26 +841,33 @@
       if (posInput > 0) {
         const com = posInput * 0.03;
         const netoBac = posInput - com;
-        await addDoc(collection(db, "movimientos"), {
+        lote.push({
           fecha, negocio: "farmahorro", cuenta: "bac", categoria: "venta",
           monto: netoBac, montoSat: efectivoCaja > 0 ? 0 : sat, nota: `POS BAC neto (97%): ${nota}`
         });
-        await addDoc(collection(db, "movimientos"), {
+        lote.push({
           fecha, negocio: "farmahorro", cuenta: "bac", categoria: "comision_bac",
           monto: -com, montoSat: 0, nota: `Comisión BAC 3%: ${nota}`
         });
       }
       if (cierre === 0 && sat > 0) {
-        await addDoc(collection(db, "movimientos"), {
+        lote.push({
           fecha, negocio: "farmahorro", cuenta: "caja", categoria: "solo_sat",
           monto: 0, montoSat: sat, nota: `SAT: ${nota}`
         });
       }
+      if (lote.length === 0) return;
 
-      e.target.reset();
-      document.getElementById("fFecha").value = hoyISO();
-      actualizarPreviewFarma();
-      document.getElementById("fPreviewSat").textContent = "Q 0.00";
+      try {
+        await guardarLoteMovimientos(lote);
+        mostrarEstado("fEstadoMsg", `Guardado: Caja ${Q(efectivoCaja)} | BAC neto ${Q(posInput * 0.97)}`);
+        e.target.reset();
+        document.getElementById("fFecha").value = hoyISO();
+        actualizarPreviewFarma();
+        document.getElementById("fPreviewSat").textContent = "Q 0.00";
+      } catch (err) {
+        mostrarEstado("fEstadoMsg", "Error al guardar en Firestore: " + err.message, true);
+      }
     });
 
     document.getElementById("formFarmaDeposito").addEventListener("submit", async (e) => {
@@ -805,10 +875,16 @@
       const fecha = document.getElementById("fdFecha").value;
       const monto = parseFloat(document.getElementById("fdMonto").value) || 0;
       const nota = document.getElementById("fdNota").value || "Depósito BAC";
-      await addDoc(collection(db, "movimientos"), { fecha, negocio: "farmahorro", cuenta: "caja", categoria: "deposito", monto: -monto, montoSat: 0, nota: `Retiro de caja para depósito: ${nota}` });
-      await addDoc(collection(db, "movimientos"), { fecha, negocio: "farmahorro", cuenta: "bac", categoria: "deposito", monto, montoSat: 0, nota: `Depósito desde caja: ${nota}` });
-      e.target.reset();
-      document.getElementById("fdFecha").value = hoyISO();
+      try {
+        await guardarLoteMovimientos([
+          { fecha, negocio: "farmahorro", cuenta: "caja", categoria: "deposito", monto: -monto, montoSat: 0, nota: `Retiro de caja para depósito: ${nota}` },
+          { fecha, negocio: "farmahorro", cuenta: "bac", categoria: "deposito", monto, montoSat: 0, nota: `Depósito desde caja: ${nota}` }
+        ]);
+        e.target.reset();
+        document.getElementById("fdFecha").value = hoyISO();
+      } catch (err) {
+        alert("Error al registrar depósito BAC: " + err.message);
+      }
     });
 
     document.getElementById("formFarmaSalida").addEventListener("submit", async (e) => {
@@ -816,8 +892,14 @@
       const cuenta = document.getElementById("fsCuenta").value;
       const monto = parseFloat(document.getElementById("fsMonto").value) || 0;
       const nota = document.getElementById("fsNota").value;
-      await addDoc(collection(db, "movimientos"), { fecha: hoyISO(), negocio: "farmahorro", cuenta, categoria: "gasto", monto: -monto, montoSat: 0, nota });
-      e.target.reset();
+      try {
+        await guardarLoteMovimientos([
+          { fecha: hoyISO(), negocio: "farmahorro", cuenta, categoria: "gasto", monto: -monto, montoSat: 0, nota }
+        ]);
+        e.target.reset();
+      } catch (err) {
+        alert("Error al guardar gasto Farmahorro: " + err.message);
+      }
     });
   </script>
 </body>
