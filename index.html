@@ -421,7 +421,7 @@
     import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
     import {
       initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
-      collection, addDoc, onSnapshot, query, where, orderBy, deleteDoc, doc, updateDoc
+      collection, addDoc, onSnapshot, query, orderBy, deleteDoc, doc, updateDoc
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const ADMIN_USER = "administrador";
@@ -524,13 +524,17 @@
       hace90.setDate(hace90.getDate() - 90);
       const corte = hace90.toISOString().split("T")[0];
 
-      onSnapshot(query(collection(db, "movimientos"), where("fecha", ">=", corte), orderBy("fecha", "desc")), (snap) => {
-        ultimosMovimientos = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      onSnapshot(query(collection(db, "movimientos"), orderBy("fecha", "desc")), (snap) => {
+        ultimosMovimientos = snap.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .filter(m => (m.fecha || "") >= corte);
         renderTodo(ultimosMovimientos);
       });
 
-      onSnapshot(query(collection(db, "fiados_osmotec"), where("saldo", ">", 0)), (snap) => {
-        fiadosData = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      onSnapshot(collection(db, "fiados_osmotec"), (snap) => {
+        fiadosData = snap.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .filter(f => Number(f.saldo || 0) > 0);
         renderFiados();
       });
     }
