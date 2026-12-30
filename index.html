@@ -17,49 +17,25 @@
 </head>
 <body class="text-slate-800 pb-16">
 
-  <!-- LOGIN SIMPLE (ADMINISTRADOR Y CLAVE) -->
-  <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-lg p-8 w-full max-w-sm border border-slate-200">
-      <div class="text-center mb-6">
-        <div class="w-12 h-12 rounded-xl bg-slate-900 text-white flex items-center justify-center mx-auto mb-3 text-xl">
-          <i class="fa-solid fa-user-shield"></i>
-        </div>
-        <h1 class="text-xl font-bold">Control Financiero 2027</h1>
-        <p class="text-sm text-slate-500">Acceso Administrador</p>
-      </div>
-      <form id="loginForm" class="space-y-4">
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Usuario</label>
-          <input id="loginUser" type="text" required value="administrador" autocomplete="username"
-            class="w-full px-3 py-2.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-900 text-sm" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Clave</label>
-          <input id="loginPass" type="password" required placeholder="Ingresa tu clave" autocomplete="current-password"
-            class="w-full px-3 py-2.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-900 text-sm" />
-        </div>
-        <p id="loginError" class="text-xs text-red-600 hidden"></p>
-        <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2.5 rounded-lg transition text-sm">
-          Entrar
-        </button>
-      </form>
-    </div>
-  </div>
-
-  <!-- APP PRINCIPAL -->
-  <div id="appScreen" class="hidden max-w-6xl mx-auto px-4 pt-5">
+  <!-- APP PRINCIPAL (ACCESO DIRECTO) -->
+  <div id="appScreen" class="max-w-6xl mx-auto px-4 pt-5">
     <header class="flex flex-wrap items-center justify-between gap-3 mb-4 bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
       <div>
         <h1 class="text-lg font-bold leading-tight">Control Financiero 2027</h1>
         <p class="text-xs text-slate-500">Los Amates, Izabal • Pequeño Contribuyente • finanzas-23a12</p>
       </div>
-      <button id="logoutBtn" class="text-xs font-semibold text-slate-600 hover:text-red-600 flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200">
-        <i class="fa-solid fa-right-from-bracket"></i> Salir
-      </button>
+      <div class="flex gap-2 no-print">
+        <button id="btnImprimirHeader" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3.5 py-2 rounded-lg">
+          <i class="fa-solid fa-print mr-1"></i> Imprimir / PDF
+        </button>
+        <button id="btnExportarCsvHeader" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg">
+          <i class="fa-solid fa-file-excel mr-1"></i> Exportar Excel
+        </button>
+      </div>
     </header>
 
     <!-- 3 MÓDULOS PRINCIPALES -->
-    <nav class="grid grid-cols-3 gap-2 mb-5">
+    <nav class="grid grid-cols-3 gap-2 mb-5 no-print">
       <button data-mod="osmotec" class="mod-btn mod-active py-3 px-3 rounded-xl font-bold text-xs sm:text-sm border border-slate-200 bg-white flex items-center justify-center gap-2">
         <i class="fa-solid fa-screwdriver-wrench"></i>
         <span>1. OSMOTEC</span>
@@ -157,12 +133,13 @@
           <h3 class="text-sm font-bold text-red-600 mb-2"><i class="fa-solid fa-circle-minus mr-1"></i> Gasto / Salida</h3>
           <form id="formOsmoSalida" class="space-y-2.5">
             <div class="grid grid-cols-2 gap-2">
+              <input id="osFecha" type="date" required class="px-3 py-2 rounded-lg border border-slate-300 text-sm" />
               <select id="osCuenta" class="px-3 py-2 rounded-lg border border-slate-300 text-sm">
                 <option value="caja">Sale de Caja (Vueltos)</option>
                 <option value="banrural">Sale de Banrural</option>
               </select>
-              <input id="osMonto" type="number" step="0.01" min="0.01" required placeholder="Monto Q" class="px-3 py-2 rounded-lg border border-slate-300 text-sm" />
             </div>
+            <input id="osMonto" type="number" step="0.01" min="0.01" required placeholder="Monto Q" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
             <input id="osNota" type="text" required placeholder="Ej. Tinta, Energía, Retiro" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
             <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-2 rounded-xl text-sm">Guardar Gasto</button>
           </form>
@@ -253,6 +230,7 @@
                 <div>Comisión 3%: <strong id="fPreviewComision" class="text-rose-700">Q 0.00</strong></div>
                 <div>Cae a BAC: <strong id="fPreviewNeto" class="text-emerald-700">Q 0.00</strong></div>
               </div>
+              <p id="fPosError" class="text-[11px] font-semibold text-red-600 hidden">POS BAC supera el Total de Cierre del día.</p>
             </div>
             <div class="p-3 bg-indigo-50 rounded-xl border border-indigo-200 space-y-2">
               <label class="block text-xs font-bold text-indigo-800">Monto a declarar en SAT (Opcional)</label>
@@ -292,12 +270,13 @@
           <h3 class="text-sm font-bold text-red-600 mb-2"><i class="fa-solid fa-circle-minus mr-1"></i> Gasto / Proveedor</h3>
           <form id="formFarmaSalida" class="space-y-2.5">
             <div class="grid grid-cols-2 gap-2">
+              <input id="fsFecha" type="date" required class="px-3 py-2 rounded-lg border border-slate-300 text-sm" />
               <select id="fsCuenta" class="px-3 py-2 rounded-lg border border-slate-300 text-sm">
                 <option value="caja">Sale de Caja (Vueltos)</option>
                 <option value="bac">Sale de BAC</option>
               </select>
-              <input id="fsMonto" type="number" step="0.01" min="0.01" required placeholder="Monto Q" class="px-3 py-2 rounded-lg border border-slate-300 text-sm" />
             </div>
+            <input id="fsMonto" type="number" step="0.01" min="0.01" required placeholder="Monto Q" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
             <input id="fsNota" type="text" required placeholder="Ej. Pago Lancasco, Energía, Retiro" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
             <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-2 rounded-xl text-sm">Guardar Gasto</button>
           </form>
@@ -335,10 +314,10 @@
           <p class="text-xs text-slate-500">Efectivo real en cajas, saldos bancarios, depósitos y SAT</p>
         </div>
         <div class="flex gap-2 no-print">
-          <button id="btnImprimir" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3.5 py-2 rounded-lg">
+          <button id="btnImprimirResumen" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3.5 py-2 rounded-lg">
             <i class="fa-solid fa-print mr-1"></i> Imprimir / PDF
           </button>
-          <button id="btnExportarCsv" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg">
+          <button id="btnExportarCsvResumen" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg">
             <i class="fa-solid fa-file-excel mr-1"></i> Exportar Excel
           </button>
         </div>
@@ -440,9 +419,6 @@
       collection, onSnapshot, query, orderBy, deleteDoc, doc, writeBatch
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    const ADMIN_USER = "administrador";
-    const ADMIN_PASS = "2027";
-
     const firebaseConfig = {
       apiKey: "AIzaSyBLp3xTU0uQFevSbTYUR1YJl45l3ND7-tU",
       authDomain: "finanzas-23a12.firebaseapp.com",
@@ -460,9 +436,13 @@
     });
 
     const Q = (n) => "Q " + Number(n || 0).toLocaleString("es-GT", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    const hoyISO = () => new Date().toISOString().split("T")[0];
+    const hoyISO = () => {
+      const d = new Date();
+      const off = d.getTimezoneOffset() * 60000;
+      return new Date(d.getTime() - off).toISOString().split("T")[0];
+    };
 
-    ["oFecha", "odFecha", "fiFecha", "fFecha", "fdFecha", "abonoFecha"].forEach(id => {
+    ["oFecha", "odFecha", "osFecha", "fiFecha", "fFecha", "fdFecha", "fsFecha", "abonoFecha"].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.value = hoyISO();
     });
@@ -487,7 +467,11 @@
 
     function actualizarPreviewFarma() {
       const cierre = parseFloat(document.getElementById("fCierreTotal").value) || 0;
-      const pos = Math.min(cierre, parseFloat(document.getElementById("fPos").value) || 0);
+      const posRaw = parseFloat(document.getElementById("fPos").value) || 0;
+      const excede = posRaw > cierre;
+      document.getElementById("fPosError").classList.toggle("hidden", !excede);
+
+      const pos = Math.min(cierre, posRaw);
       const caja = Math.max(0, cierre - pos);
       const com = pos * 0.03;
       const netoBac = pos - com;
@@ -515,48 +499,14 @@
       });
     });
 
-    const loginScreen = document.getElementById("loginScreen");
-    const appScreen = document.getElementById("appScreen");
-    let listenersIniciados = false;
     let fiadosData = [];
     let ultimosMovimientos = [];
-
-    function abrirApp() {
-      loginScreen.classList.add("hidden");
-      appScreen.classList.remove("hidden");
-      if (!listenersIniciados) {
-        listenersIniciados = true;
-        iniciarListeners();
-      }
-    }
-    if (sessionStorage.getItem("finanzas_admin_ok") === "1") abrirApp();
-
-    document.getElementById("loginForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const u = document.getElementById("loginUser").value.trim().toLowerCase();
-      const p = document.getElementById("loginPass").value;
-      const err = document.getElementById("loginError");
-      if (u === ADMIN_USER && p === ADMIN_PASS) {
-        err.classList.add("hidden");
-        sessionStorage.setItem("finanzas_admin_ok", "1");
-        abrirApp();
-      } else {
-        err.textContent = "Usuario o clave incorrectos.";
-        err.classList.remove("hidden");
-      }
-    });
-
-    document.getElementById("logoutBtn").addEventListener("click", () => {
-      sessionStorage.removeItem("finanzas_admin_ok");
-      document.getElementById("loginPass").value = "";
-      appScreen.classList.add("hidden");
-      loginScreen.classList.remove("hidden");
-    });
 
     function iniciarListeners() {
       const hace90 = new Date();
       hace90.setDate(hace90.getDate() - 90);
-      const corte = hace90.toISOString().split("T")[0];
+      const off = hace90.getTimezoneOffset() * 60000;
+      const corte = new Date(hace90.getTime() - off).toISOString().split("T")[0];
 
       onSnapshot(query(collection(db, "movimientos"), orderBy("fecha", "desc")), (snap) => {
         ultimosMovimientos = snap.docs
@@ -573,20 +523,22 @@
       });
     }
 
-    document.getElementById("btnImprimir").addEventListener("click", () => window.print());
-
-    document.getElementById("btnExportarCsv").addEventListener("click", () => {
+    function imprimirReporte() { window.print(); }
+    function exportarCsv() {
       const filas = [["Fecha", "Negocio", "Cuenta", "Categoria", "Detalle", "Monto", "SAT"]];
       ultimosMovimientos.forEach(m => {
         filas.push([m.fecha, m.negocio, m.cuenta, m.categoria, `"${(m.nota || "").replace(/"/g, '""')}"`, m.monto, m.montoSat || 0]);
       });
       const csv = filas.map(f => f.join(",")).join("\n");
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
       a.download = `reporte-finanzas-2027-${hoyISO()}.csv`;
       a.click();
-    });
+    }
+
+    ["btnImprimirHeader", "btnImprimirResumen"].forEach(id => document.getElementById(id).addEventListener("click", imprimirReporte));
+    ["btnExportarCsvHeader", "btnExportarCsvResumen"].forEach(id => document.getElementById(id).addEventListener("click", exportarCsv));
 
     function renderTodo(lista) {
       const mes = hoyISO().slice(0, 7);
@@ -731,7 +683,7 @@
       });
     }
 
-    // OSMOTEC handlers (atómicos con writeBatch + descuento SAT 5% en cuenta elegida)
+    // OSMOTEC handlers
     document.getElementById("formOsmoVenta").addEventListener("submit", async (e) => {
       e.preventDefault();
       const fecha = document.getElementById("oFecha").value;
@@ -785,14 +737,16 @@
 
     document.getElementById("formOsmoSalida").addEventListener("submit", async (e) => {
       e.preventDefault();
+      const fecha = document.getElementById("osFecha").value;
       const cuenta = document.getElementById("osCuenta").value;
       const monto = parseFloat(document.getElementById("osMonto").value) || 0;
       const nota = document.getElementById("osNota").value;
       try {
         await guardarLoteMovimientos([
-          { fecha: hoyISO(), negocio: "osmotec", cuenta, categoria: "gasto", monto: -monto, montoSat: 0, nota }
+          { fecha, negocio: "osmotec", cuenta, categoria: "gasto", monto: -monto, montoSat: 0, nota }
         ]);
         e.target.reset();
+        document.getElementById("osFecha").value = hoyISO();
       } catch (err) {
         alert("Error al guardar gasto OSMOTEC: " + err.message);
       }
@@ -840,7 +794,7 @@
       }
     });
 
-    // Farmahorro handlers (atómicos con writeBatch: Cierre Total - POS => Caja; POS - 3% => BAC; SAT 5% en cuenta elegida)
+    // Farmahorro handlers
     document.getElementById("formFarmaVenta").addEventListener("submit", async (e) => {
       e.preventDefault();
       const fecha = document.getElementById("fFecha").value;
@@ -923,18 +877,22 @@
 
     document.getElementById("formFarmaSalida").addEventListener("submit", async (e) => {
       e.preventDefault();
+      const fecha = document.getElementById("fsFecha").value;
       const cuenta = document.getElementById("fsCuenta").value;
       const monto = parseFloat(document.getElementById("fsMonto").value) || 0;
       const nota = document.getElementById("fsNota").value;
       try {
         await guardarLoteMovimientos([
-          { fecha: hoyISO(), negocio: "farmahorro", cuenta, categoria: "gasto", monto: -monto, montoSat: 0, nota }
+          { fecha, negocio: "farmahorro", cuenta, categoria: "gasto", monto: -monto, montoSat: 0, nota }
         ]);
         e.target.reset();
+        document.getElementById("fsFecha").value = hoyISO();
       } catch (err) {
         alert("Error al guardar gasto Farmahorro: " + err.message);
       }
     });
+
+    iniciarListeners();
   </script>
 </body>
 </html>
