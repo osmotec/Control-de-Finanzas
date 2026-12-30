@@ -48,7 +48,7 @@
     <header class="flex items-center justify-between mb-5 bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
       <div>
         <h1 class="text-lg font-bold leading-tight">Control Financiero 2027</h1>
-        <p class="text-xs text-slate-500">Los Amates, Izabal • Pequeño Contribuyente</p>
+        <p class="text-xs text-slate-500">Los Amates, Izabal • Pequeño Contribuyente • finanzas-23a12</p>
       </div>
       <button id="logoutBtn" class="text-xs font-semibold text-slate-600 hover:text-red-600 flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200">
         <i class="fa-solid fa-right-from-bracket"></i> Salir
@@ -135,7 +135,6 @@
 
     <!-- PESTAÑA 1: FARMAHORRO (BAC) -->
     <section id="tab-farma" class="tab-panel grid grid-cols-1 md:grid-cols-2 gap-4">
-      <!-- Cierre / Venta Farmahorro -->
       <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
         <h2 class="text-sm font-bold text-emerald-700 mb-3">
           <i class="fa-solid fa-circle-plus mr-1"></i> Registrar Venta / Cierre (Farmahorro)
@@ -175,7 +174,6 @@
         </form>
       </div>
 
-      <!-- Gasto / Depósito Farmahorro -->
       <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
         <h2 class="text-sm font-bold text-red-600 mb-3">
           <i class="fa-solid fa-circle-minus mr-1"></i> Gasto, Proveedor o Depósito (Farmahorro)
@@ -217,7 +215,6 @@
 
     <!-- PESTAÑA 2: OSMOTEC (BANRURAL) -->
     <section id="tab-osmo" class="tab-panel hidden grid grid-cols-1 md:grid-cols-2 gap-4">
-      <!-- Venta OSMOTEC -->
       <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
         <h2 class="text-sm font-bold text-blue-700 mb-3">
           <i class="fa-solid fa-circle-plus mr-1"></i> Registrar Venta / Cierre (OSMOTEC)
@@ -249,7 +246,6 @@
         </form>
       </div>
 
-      <!-- Gasto / Depósito OSMOTEC -->
       <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
         <h2 class="text-sm font-bold text-red-600 mb-3">
           <i class="fa-solid fa-circle-minus mr-1"></i> Gasto o Depósito (OSMOTEC)
@@ -373,25 +369,25 @@
   <!-- FIREBASE SDK -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
     import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
       initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
       collection, addDoc, onSnapshot, query, where, orderBy, deleteDoc, doc, updateDoc
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    // ========================================================
-    // PEGA AQUÍ LAS CREDENCIALES DE TU NUEVO PROYECTO FIREBASE
-    // ========================================================
     const firebaseConfig = {
-      apiKey: "TU_API_KEY",
-      authDomain: "TU_PROYECTO.firebaseapp.com",
-      projectId: "TU_PROYECTO",
-      storageBucket: "TU_PROYECTO.appspot.com",
-      messagingSenderId: "TU_SENDER_ID",
-      appId: "TU_APP_ID"
+      apiKey: "AIzaSyBLp3xTU0uQFevSbTYUR1YJl45l3ND7-tU",
+      authDomain: "finanzas-23a12.firebaseapp.com",
+      projectId: "finanzas-23a12",
+      storageBucket: "finanzas-23a12.firebasestorage.app",
+      messagingSenderId: "954759878522",
+      appId: "1:954759878522:web:30efe647a7005c60a0e8c3",
+      measurementId: "G-120T26TB4B"
     };
 
     const app = initializeApp(firebaseConfig);
+    try { getAnalytics(app); } catch (_) {}
     const auth = getAuth(app);
     const db = initializeFirestore(app, {
       localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
@@ -400,13 +396,11 @@
     const Q = (n) => "Q " + Number(n || 0).toLocaleString("es-GT", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const hoyISO = () => new Date().toISOString().split("T")[0];
 
-    // Inicializar fechas en formularios
     ["fFecha", "fsFecha", "oFecha", "osFecha", "fiFecha", "abonoFecha"].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.value = hoyISO();
     });
 
-    // Previews en vivo
     document.getElementById("fPos").addEventListener("input", (e) => {
       const pos = parseFloat(e.target.value) || 0;
       const com = pos * 0.03;
@@ -420,7 +414,6 @@
       document.getElementById("oPreviewSat").textContent = Q((parseFloat(e.target.value) || 0) * 0.05);
     });
 
-    // Pestañas
     document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("tab-active"));
@@ -430,7 +423,6 @@
       });
     });
 
-    // Auth
     const loginScreen = document.getElementById("loginScreen");
     const appScreen = document.getElementById("appScreen");
     let unsubMov = null, unsubFiados = null;
@@ -594,7 +586,6 @@
       });
     }
 
-    // 1. GUARDAR VENTA FARMAHORRO (SEPARA EFECTIVO, POS 3% Y SAT)
     document.getElementById("formFarmaVenta").addEventListener("submit", async (e) => {
       e.preventDefault();
       const fecha = document.getElementById("fFecha").value;
@@ -633,7 +624,6 @@
       document.getElementById("fPreviewSat").textContent = "Q 0.00";
     });
 
-    // 2. GUARDAR SALIDA / DEPÓSITO FARMAHORRO
     document.getElementById("formFarmaSalida").addEventListener("submit", async (e) => {
       e.preventDefault();
       const fecha = document.getElementById("fsFecha").value;
@@ -652,7 +642,6 @@
       document.getElementById("fsFecha").value = hoyISO();
     });
 
-    // 3. GUARDAR VENTA OSMOTEC
     document.getElementById("formOsmoVenta").addEventListener("submit", async (e) => {
       e.preventDefault();
       const fecha = document.getElementById("oFecha").value;
@@ -672,7 +661,6 @@
       document.getElementById("oPreviewSat").textContent = "Q 0.00";
     });
 
-    // 4. GUARDAR SALIDA / DEPÓSITO OSMOTEC
     document.getElementById("formOsmoSalida").addEventListener("submit", async (e) => {
       e.preventDefault();
       const fecha = document.getElementById("osFecha").value;
@@ -691,7 +679,6 @@
       document.getElementById("osFecha").value = hoyISO();
     });
 
-    // 5. REGISTRAR FIADO OSMOTEC
     document.getElementById("formFiado").addEventListener("submit", async (e) => {
       e.preventDefault();
       const monto = parseFloat(document.getElementById("fiMonto").value) || 0;
@@ -706,7 +693,6 @@
       document.getElementById("fiFecha").value = hoyISO();
     });
 
-    // 6. ABONAR / PAGAR FIADO
     document.getElementById("cancelarAbono").addEventListener("click", () => document.getElementById("modalAbono").classList.add("hidden"));
     document.getElementById("formAbono").addEventListener("submit", async (e) => {
       e.preventDefault();
