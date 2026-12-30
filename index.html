@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Control Financiero 2027 | Farmahorro & OSMOTEC</title>
+  <title>Control Financiero 2027 | 3 Módulos</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
   <style>
     body { font-family: system-ui, -apple-system, sans-serif; background: #f1f5f9; }
-    .tab-active { background: #0f172a; color: #fff; }
+    .mod-active { background: #0f172a; color: #fff; border-color: #0f172a; }
   </style>
 </head>
 <body class="text-slate-800 pb-16">
 
-  <!-- PANTALLA DE LOGIN SIMPLE (SOLO ADMINISTRADOR Y CLAVE) -->
+  <!-- LOGIN SIMPLE (ADMINISTRADOR Y CLAVE) -->
   <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-lg p-8 w-full max-w-sm border border-slate-200">
       <div class="text-center mb-6">
@@ -43,9 +43,8 @@
   </div>
 
   <!-- APP PRINCIPAL -->
-  <div id="appScreen" class="hidden max-w-5xl mx-auto px-4 pt-5">
-    <!-- Header -->
-    <header class="flex items-center justify-between mb-5 bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+  <div id="appScreen" class="hidden max-w-6xl mx-auto px-4 pt-5">
+    <header class="flex flex-wrap items-center justify-between gap-3 mb-4 bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
       <div>
         <h1 class="text-lg font-bold leading-tight">Control Financiero 2027</h1>
         <p class="text-xs text-slate-500">Los Amates, Izabal • Pequeño Contribuyente • finanzas-23a12</p>
@@ -55,318 +54,355 @@
       </button>
     </header>
 
-    <!-- TARJETAS DE RESUMEN GLOBAL -->
-    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
-      <!-- Farmahorro -->
-      <div class="bg-white p-4 rounded-2xl shadow-sm border border-emerald-200">
-        <div class="flex justify-between items-center mb-1">
-          <span class="text-xs font-bold text-emerald-700 uppercase">Farmahorro</span>
-          <i class="fa-solid fa-notes-medical text-emerald-600"></i>
-        </div>
-        <p id="farmaTotal" class="text-2xl font-extrabold text-slate-900">Q 0.00</p>
-        <div class="flex justify-between text-xs text-slate-500 mt-2 pt-2 border-t border-slate-100">
-          <span>Caja: <strong id="farmaCaja" class="text-slate-700">Q 0.00</strong></span>
-          <span>BAC: <strong id="farmaBac" class="text-slate-700">Q 0.00</strong></span>
-        </div>
-      </div>
-
-      <!-- OSMOTEC -->
-      <div class="bg-white p-4 rounded-2xl shadow-sm border border-blue-200">
-        <div class="flex justify-between items-center mb-1">
-          <span class="text-xs font-bold text-blue-700 uppercase">OSMOTEC</span>
-          <i class="fa-solid fa-screwdriver-wrench text-blue-600"></i>
-        </div>
-        <p id="osmoTotal" class="text-2xl font-extrabold text-slate-900">Q 0.00</p>
-        <div class="flex justify-between text-xs text-slate-500 mt-2 pt-2 border-t border-slate-100">
-          <span>Caja: <strong id="osmoCaja" class="text-slate-700">Q 0.00</strong></span>
-          <span>Banrural: <strong id="osmoBanrural" class="text-slate-700">Q 0.00</strong></span>
-        </div>
-      </div>
-
-      <!-- Deudas Fiadas OSMOTEC -->
-      <div class="bg-white p-4 rounded-2xl shadow-sm border border-amber-200">
-        <div class="flex justify-between items-center mb-1">
-          <span class="text-xs font-bold text-amber-700 uppercase">Fiado OSMOTEC</span>
-          <i class="fa-solid fa-file-invoice-dollar text-amber-600"></i>
-        </div>
-        <p id="osmoDeuda" class="text-2xl font-extrabold text-amber-600">Q 0.00</p>
-        <p class="text-xs text-slate-500 mt-2 pt-2 border-t border-slate-100">
-          Comisiones BAC (Mes): <strong id="bacComisionMes" class="text-red-600">Q 0.00</strong>
-        </p>
-      </div>
-
-      <!-- SAT Pequeño Contribuyente -->
-      <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
-        <div class="flex justify-between items-center mb-1">
-          <span class="text-xs font-bold text-slate-700 uppercase">SAT (Mes actual)</span>
-          <i class="fa-solid fa-landmark text-slate-600"></i>
-        </div>
-        <p id="satMesMonto" class="text-2xl font-extrabold text-slate-900">Q 0.00</p>
-        <p class="text-xs text-slate-500 mt-1">
-          5% a pagar (SAT-2046): <strong id="satMesImpuesto" class="text-indigo-700">Q 0.00</strong>
-        </p>
-        <div class="mt-2">
-          <div class="flex justify-between text-[10px] text-slate-500 mb-0.5">
-            <span>Tope anual Q150,000</span>
-            <span id="satAnualPct">0%</span>
-          </div>
-          <div class="w-full bg-slate-200 rounded-full h-1.5">
-            <div id="satBar" class="bg-indigo-600 h-1.5 rounded-full" style="width: 0%"></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- NAVEGACIÓN DE PESTAÑAS -->
-    <div class="flex gap-2 overflow-x-auto pb-2 mb-4">
-      <button data-tab="farma" class="tab-btn tab-active px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap border border-slate-200 bg-white">
-        <i class="fa-solid fa-notes-medical mr-1"></i> Farmahorro (BAC)
+    <!-- 3 MÓDULOS PRINCIPALES -->
+    <nav class="grid grid-cols-3 gap-2 mb-5">
+      <button data-mod="osmotec" class="mod-btn mod-active py-3 px-3 rounded-xl font-bold text-xs sm:text-sm border border-slate-200 bg-white flex items-center justify-center gap-2">
+        <i class="fa-solid fa-screwdriver-wrench"></i>
+        <span>1. OSMOTEC</span>
       </button>
-      <button data-tab="osmo" class="tab-btn px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap border border-slate-200 bg-white text-slate-700">
-        <i class="fa-solid fa-screwdriver-wrench mr-1"></i> OSMOTEC (Banrural)
+      <button data-mod="farmahorro" class="mod-btn py-3 px-3 rounded-xl font-bold text-xs sm:text-sm border border-slate-200 bg-white text-slate-700 flex items-center justify-center gap-2">
+        <i class="fa-solid fa-notes-medical"></i>
+        <span>2. Farmahorro</span>
       </button>
-      <button data-tab="fiados" class="tab-btn px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap border border-slate-200 bg-white text-slate-700">
-        <i class="fa-solid fa-clock-rotate-left mr-1"></i> Deudas / Fiado OSMOTEC
+      <button data-mod="resumen" class="mod-btn py-3 px-3 rounded-xl font-bold text-xs sm:text-sm border border-slate-200 bg-white text-slate-700 flex items-center justify-center gap-2">
+        <i class="fa-solid fa-chart-pie"></i>
+        <span>3. Resumen</span>
       </button>
-      <button data-tab="historial" class="tab-btn px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap border border-slate-200 bg-white text-slate-700">
-        <i class="fa-solid fa-list mr-1"></i> Historial Reciente
-      </button>
-    </div>
+    </nav>
 
-    <!-- PESTAÑA 1: FARMAHORRO (BAC) -->
-    <section id="tab-farma" class="tab-panel grid grid-cols-1 md:grid-cols-2 gap-4">
-      <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
-        <h2 class="text-sm font-bold text-emerald-700 mb-3">
-          <i class="fa-solid fa-circle-plus mr-1"></i> Registrar Venta / Cierre (Farmahorro)
-        </h2>
-        <form id="formFarmaVenta" class="space-y-3">
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Fecha</label>
-              <input id="fFecha" type="date" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Efectivo (Caja)</label>
-              <input id="fEfectivo" type="number" step="0.01" min="0" value="0" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
-            </div>
-          </div>
-
-          <div class="p-3 bg-emerald-50 rounded-xl border border-emerald-200 space-y-2">
-            <label class="block text-xs font-bold text-emerald-800">Venta POS BAC (Calcula 3% automático)</label>
-            <input id="fPos" type="number" step="0.01" min="0" value="0" class="w-full px-3 py-2 rounded-lg border border-emerald-300 text-sm bg-white" />
-            <div class="flex justify-between text-xs text-emerald-900">
-              <span>Comisión BAC (3%): <strong id="fPreviewComision">Q 0.00</strong></span>
-              <span>Neto a BAC: <strong id="fPreviewNeto">Q 0.00</strong></span>
-            </div>
-          </div>
-
-          <div class="p-3 bg-indigo-50 rounded-xl border border-indigo-200 space-y-1">
-            <label class="block text-xs font-bold text-indigo-800">Monto a declarar en SAT (Opcional)</label>
-            <input id="fSat" type="number" step="0.01" min="0" value="0" placeholder="0.00 si no declaras hoy" class="w-full px-3 py-2 rounded-lg border border-indigo-300 text-sm bg-white" />
-            <p class="text-[11px] text-indigo-700">5% estimado SAT: <strong id="fPreviewSat">Q 0.00</strong></p>
-          </div>
-
-          <input id="fNota" type="text" placeholder="Nota (ej. Cierre del día)" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
-
-          <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-sm">
-            Guardar Venta Farmahorro
-          </button>
-        </form>
-      </div>
-
-      <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
-        <h2 class="text-sm font-bold text-red-600 mb-3">
-          <i class="fa-solid fa-circle-minus mr-1"></i> Gasto, Proveedor o Depósito (Farmahorro)
-        </h2>
-        <form id="formFarmaSalida" class="space-y-3">
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Fecha</label>
-              <input id="fsFecha" type="date" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Tipo</label>
-              <select id="fsTipo" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm">
-                <option value="salida">Salida / Gasto / Proveedor</option>
-                <option value="deposito">Depósito de Caja → BAC</option>
-              </select>
-            </div>
-          </div>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Sale de</label>
-              <select id="fsCuenta" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm">
-                <option value="caja">Caja Farmahorro</option>
-                <option value="bac">Cuenta BAC</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Monto (Q)</label>
-              <input id="fsMonto" type="number" step="0.01" min="0.01" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
-            </div>
-          </div>
-          <input id="fsNota" type="text" required placeholder="Ej. Pago Lancasco, Energía, Retiro personal" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
-          <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-2.5 rounded-xl text-sm">
-            Guardar Movimiento
-          </button>
-        </form>
-      </div>
-    </section>
-
-    <!-- PESTAÑA 2: OSMOTEC (BANRURAL) -->
-    <section id="tab-osmo" class="tab-panel hidden grid grid-cols-1 md:grid-cols-2 gap-4">
-      <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
-        <h2 class="text-sm font-bold text-blue-700 mb-3">
-          <i class="fa-solid fa-circle-plus mr-1"></i> Registrar Venta / Cierre (OSMOTEC)
-        </h2>
-        <form id="formOsmoVenta" class="space-y-3">
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Fecha</label>
-              <input id="oFecha" type="date" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Efectivo (Caja)</label>
-              <input id="oEfectivo" type="number" step="0.01" min="0" value="0" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
-            </div>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Transferencia / Depósito a Banrural (Q)</label>
-            <input id="oBanrural" type="number" step="0.01" min="0" value="0" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
-          </div>
-          <div class="p-3 bg-indigo-50 rounded-xl border border-indigo-200 space-y-1">
-            <label class="block text-xs font-bold text-indigo-800">Monto a declarar en SAT (Opcional)</label>
-            <input id="oSat" type="number" step="0.01" min="0" value="0" placeholder="0.00 si no declaras hoy" class="w-full px-3 py-2 rounded-lg border border-indigo-300 text-sm bg-white" />
-            <p class="text-[11px] text-indigo-700">5% estimado SAT: <strong id="oPreviewSat">Q 0.00</strong></p>
-          </div>
-          <input id="oNota" type="text" placeholder="Nota (ej. Reparaciones y copias)" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
-          <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-xl text-sm">
-            Guardar Venta OSMOTEC
-          </button>
-        </form>
-      </div>
-
-      <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
-        <h2 class="text-sm font-bold text-red-600 mb-3">
-          <i class="fa-solid fa-circle-minus mr-1"></i> Gasto o Depósito (OSMOTEC)
-        </h2>
-        <form id="formOsmoSalida" class="space-y-3">
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Fecha</label>
-              <input id="osFecha" type="date" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Tipo</label>
-              <select id="osTipo" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm">
-                <option value="salida">Salida / Gasto</option>
-                <option value="deposito">Depósito de Caja → Banrural</option>
-              </select>
-            </div>
-          </div>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Sale de</label>
-              <select id="osCuenta" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm">
-                <option value="caja">Caja OSMOTEC</option>
-                <option value="banrural">Cuenta Banrural</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Monto (Q)</label>
-              <input id="osMonto" type="number" step="0.01" min="0.01" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
-            </div>
-          </div>
-          <input id="osNota" type="text" required placeholder="Ej. Tinta, Energía, Alquiler, Retiro" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
-          <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-2.5 rounded-xl text-sm">
-            Guardar Movimiento
-          </button>
-        </form>
-      </div>
-    </section>
-
-    <!-- PESTAÑA 3: DEUDAS / FIADO OSMOTEC -->
-    <section id="tab-fiados" class="tab-panel hidden space-y-4">
-      <div class="bg-white p-5 rounded-2xl shadow-sm border border-amber-200">
-        <h2 class="text-sm font-bold text-amber-800 mb-3">
-          <i class="fa-solid fa-handshake mr-1"></i> Registrar Mercadería Fiada (No resta efectivo hoy)
-        </h2>
-        <form id="formFiado" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
-          <input id="fiFecha" type="date" required class="px-3 py-2 rounded-lg border border-slate-300 text-sm" />
-          <input id="fiProveedor" type="text" required placeholder="Proveedor" class="px-3 py-2 rounded-lg border border-slate-300 text-sm" />
-          <input id="fiDetalle" type="text" required placeholder="Artículo / Factura" class="px-3 py-2 rounded-lg border border-slate-300 text-sm" />
-          <div class="flex gap-2">
-            <input id="fiMonto" type="number" step="0.01" min="0.01" required placeholder="Monto Q" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
-            <button type="submit" class="bg-amber-600 hover:bg-amber-700 text-white font-bold px-4 rounded-lg text-sm whitespace-nowrap">
-              Guardar
-            </button>
-          </div>
-        </form>
-      </div>
-
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-        <div class="p-4 border-b border-slate-100 font-bold text-sm">Cuentas por Pagar Pendientes (OSMOTEC)</div>
-        <div id="listaFiados" class="divide-y divide-slate-100 text-sm"></div>
-      </div>
-    </section>
-
-    <!-- PESTAÑA 4: HISTORIAL RECIENTE -->
-    <section id="tab-historial" class="tab-panel hidden">
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-        <div class="p-4 border-b border-slate-100 flex justify-between items-center">
-          <span class="font-bold text-sm">Últimos movimientos (90 días)</span>
+    <!-- ===================================================== -->
+    <!-- MÓDULO 1: OSMOTEC (BANRURAL)                          -->
+    <!-- ===================================================== -->
+    <section id="mod-osmotec" class="mod-panel space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="bg-white p-4 rounded-2xl border border-blue-200 shadow-sm">
+          <p class="text-[11px] font-bold text-blue-700 uppercase">Efectivo Real en Caja (Vueltos)</p>
+          <p id="oCajaReal" class="text-2xl font-extrabold text-slate-900 mt-1">Q 0.00</p>
+          <p class="text-[11px] text-slate-500 mt-1">Disponible para cambio diario</p>
         </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-[11px] font-bold text-slate-600 uppercase">Banco Banrural</p>
+          <p id="oBancoReal" class="text-2xl font-extrabold text-slate-900 mt-1">Q 0.00</p>
+          <p class="text-[11px] text-slate-500 mt-1">Saldo neto en cuenta</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-cyan-200 shadow-sm">
+          <p class="text-[11px] font-bold text-cyan-700 uppercase">Depositado Caja → Banrural</p>
+          <p id="oDepositadoMes" class="text-2xl font-extrabold text-cyan-700 mt-1">Q 0.00</p>
+          <p class="text-[11px] text-slate-500 mt-1">Acumulado en el mes</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-amber-200 shadow-sm">
+          <p class="text-[11px] font-bold text-amber-700 uppercase">Fiado Pendiente (Proveedores)</p>
+          <p id="oFiadoTotal" class="text-2xl font-extrabold text-amber-600 mt-1">Q 0.00</p>
+          <p class="text-[11px] text-slate-500 mt-1">No resta caja hasta abonar</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <!-- Venta / Cierre -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <h2 class="text-sm font-bold text-blue-700 mb-3"><i class="fa-solid fa-cash-register mr-1"></i> Venta / Cierre OSMOTEC</h2>
+          <form id="formOsmoVenta" class="space-y-3">
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Fecha</label>
+                <input id="oFecha" type="date" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Efectivo Caja</label>
+                <input id="oEfectivo" type="number" step="0.01" min="0" value="0" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Transferencia / Depósito Banrural</label>
+              <input id="oBanrural" type="number" step="0.01" min="0" value="0" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+            </div>
+            <div class="p-3 bg-indigo-50 rounded-xl border border-indigo-200">
+              <label class="block text-xs font-bold text-indigo-800 mb-1">Monto a declarar en SAT (Opcional)</label>
+              <input id="oSat" type="number" step="0.01" min="0" value="0" class="w-full px-3 py-2 rounded-lg border border-indigo-300 text-sm bg-white" />
+              <p class="text-[11px] text-indigo-700 mt-1">5% SAT: <strong id="oPreviewSat">Q 0.00</strong></p>
+            </div>
+            <input id="oNota" type="text" placeholder="Nota (ej. Reparaciones, copias)" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+            <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-xl text-sm">Guardar Venta</button>
+          </form>
+        </div>
+
+        <!-- Depósito Caja -> Banrural (Explícito) -->
+        <div class="bg-white p-5 rounded-2xl border border-cyan-200 shadow-sm">
+          <h2 class="text-sm font-bold text-cyan-800 mb-3"><i class="fa-solid fa-building-columns mr-1"></i> Depositar Caja → Banrural</h2>
+          <form id="formOsmoDeposito" class="space-y-3 mb-5 pb-5 border-b border-slate-100">
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Fecha</label>
+                <input id="odFecha" type="date" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Monto a depositar</label>
+                <input id="odMonto" type="number" step="0.01" min="0.01" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+              </div>
+            </div>
+            <input id="odNota" type="text" placeholder="Boleta / Referencia Banrural" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+            <button type="submit" class="w-full bg-cyan-700 hover:bg-cyan-800 text-white font-bold py-2.5 rounded-xl text-sm">Registrar Depósito a Banrural</button>
+          </form>
+
+          <h3 class="text-sm font-bold text-red-600 mb-2"><i class="fa-solid fa-circle-minus mr-1"></i> Gasto / Salida</h3>
+          <form id="formOsmoSalida" class="space-y-2.5">
+            <div class="grid grid-cols-2 gap-2">
+              <select id="osCuenta" class="px-3 py-2 rounded-lg border border-slate-300 text-sm">
+                <option value="caja">Sale de Caja (Vueltos)</option>
+                <option value="banrural">Sale de Banrural</option>
+              </select>
+              <input id="osMonto" type="number" step="0.01" min="0.01" required placeholder="Monto Q" class="px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+            </div>
+            <input id="osNota" type="text" required placeholder="Ej. Tinta, Energía, Retiro" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+            <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-2 rounded-xl text-sm">Guardar Gasto</button>
+          </form>
+        </div>
+
+        <!-- Fiado / Deudas OSMOTEC -->
+        <div class="bg-white p-5 rounded-2xl border border-amber-200 shadow-sm flex flex-col">
+          <h2 class="text-sm font-bold text-amber-800 mb-3"><i class="fa-solid fa-handshake mr-1"></i> Mercadería Fiada (OSMOTEC)</h2>
+          <form id="formFiado" class="space-y-2 mb-3 pb-3 border-b border-slate-100">
+            <div class="grid grid-cols-2 gap-2">
+              <input id="fiFecha" type="date" required class="px-2.5 py-2 rounded-lg border border-slate-300 text-xs" />
+              <input id="fiMonto" type="number" step="0.01" min="0.01" required placeholder="Monto Q" class="px-2.5 py-2 rounded-lg border border-slate-300 text-xs" />
+            </div>
+            <input id="fiProveedor" type="text" required placeholder="Proveedor" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs" />
+            <input id="fiDetalle" type="text" required placeholder="Artículo / Factura" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs" />
+            <button type="submit" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-2 rounded-lg text-xs">Agregar Deuda Fiada</button>
+          </form>
+          <div id="listaFiados" class="divide-y divide-slate-100 text-xs overflow-y-auto max-h-56"></div>
+        </div>
+      </div>
+
+      <!-- Historial OSMOTEC -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-3.5 border-b border-slate-100 font-bold text-sm">Movimientos OSMOTEC (90 días)</div>
         <div class="overflow-x-auto">
           <table class="w-full text-left text-xs">
             <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
               <tr>
                 <th class="p-3">Fecha</th>
-                <th class="p-3">Negocio</th>
+                <th class="p-3">Movimiento</th>
                 <th class="p-3">Cuenta</th>
-                <th class="p-3">Descripción</th>
+                <th class="p-3">Detalle</th>
                 <th class="p-3 text-right">Monto</th>
                 <th class="p-3 text-right">SAT</th>
-                <th class="p-3 text-center">Acción</th>
+                <th class="p-3 text-center">Borrar</th>
               </tr>
             </thead>
-            <tbody id="tablaHistorial" class="divide-y divide-slate-100"></tbody>
+            <tbody id="tablaOsmo" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- MÓDULO 2: FARMAHORRO (BAC)                            -->
+    <!-- ===================================================== -->
+    <section id="mod-farmahorro" class="mod-panel hidden space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="bg-white p-4 rounded-2xl border border-emerald-200 shadow-sm">
+          <p class="text-[11px] font-bold text-emerald-700 uppercase">Efectivo Real en Caja (Vueltos)</p>
+          <p id="fCajaReal" class="text-2xl font-extrabold text-slate-900 mt-1">Q 0.00</p>
+          <p class="text-[11px] text-slate-500 mt-1">Disponible para cambio diario</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-[11px] font-bold text-slate-600 uppercase">Banco BAC (Neto)</p>
+          <p id="fBancoReal" class="text-2xl font-extrabold text-slate-900 mt-1">Q 0.00</p>
+          <p class="text-[11px] text-slate-500 mt-1">POS 97% + depósitos</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-teal-200 shadow-sm">
+          <p class="text-[11px] font-bold text-teal-700 uppercase">Depositado Caja → BAC</p>
+          <p id="fDepositadoMes" class="text-2xl font-extrabold text-teal-700 mt-1">Q 0.00</p>
+          <p class="text-[11px] text-slate-500 mt-1">Acumulado en el mes</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-rose-200 shadow-sm">
+          <p class="text-[11px] font-bold text-rose-700 uppercase">Comisión POS BAC (3%)</p>
+          <p id="fComisionMes" class="text-2xl font-extrabold text-rose-600 mt-1">Q 0.00</p>
+          <p class="text-[11px] text-slate-500 mt-1">Descontado en el mes</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- Venta / Cierre Farmahorro -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <h2 class="text-sm font-bold text-emerald-700 mb-3"><i class="fa-solid fa-cash-register mr-1"></i> Venta / Cierre Farmahorro</h2>
+          <form id="formFarmaVenta" class="space-y-3">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Fecha</label>
+                <input id="fFecha" type="date" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Efectivo Caja</label>
+                <input id="fEfectivo" type="number" step="0.01" min="0" value="0" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+              </div>
+            </div>
+            <div class="p-3 bg-emerald-50 rounded-xl border border-emerald-200 space-y-2">
+              <label class="block text-xs font-bold text-emerald-800">Venta POS BAC (3% automático)</label>
+              <input id="fPos" type="number" step="0.01" min="0" value="0" class="w-full px-3 py-2 rounded-lg border border-emerald-300 text-sm bg-white" />
+              <div class="flex justify-between text-xs text-emerald-900">
+                <span>Comisión 3%: <strong id="fPreviewComision">Q 0.00</strong></span>
+                <span>Neto BAC: <strong id="fPreviewNeto">Q 0.00</strong></span>
+              </div>
+            </div>
+            <div class="p-3 bg-indigo-50 rounded-xl border border-indigo-200">
+              <label class="block text-xs font-bold text-indigo-800 mb-1">Monto a declarar en SAT (Opcional)</label>
+              <input id="fSat" type="number" step="0.01" min="0" value="0" class="w-full px-3 py-2 rounded-lg border border-indigo-300 text-sm bg-white" />
+              <p class="text-[11px] text-indigo-700 mt-1">5% SAT: <strong id="fPreviewSat">Q 0.00</strong></p>
+            </div>
+            <input id="fNota" type="text" placeholder="Nota (ej. Cierre del día)" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+            <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-sm">Guardar Venta</button>
+          </form>
+        </div>
+
+        <!-- Depósito Caja -> BAC + Gasto -->
+        <div class="bg-white p-5 rounded-2xl border border-teal-200 shadow-sm">
+          <h2 class="text-sm font-bold text-teal-800 mb-3"><i class="fa-solid fa-building-columns mr-1"></i> Depositar Caja → BAC</h2>
+          <form id="formFarmaDeposito" class="space-y-3 mb-5 pb-5 border-b border-slate-100">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Fecha</label>
+                <input id="fdFecha" type="date" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Monto a depositar</label>
+                <input id="fdMonto" type="number" step="0.01" min="0.01" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+              </div>
+            </div>
+            <input id="fdNota" type="text" placeholder="Boleta / Referencia BAC" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+            <button type="submit" class="w-full bg-teal-700 hover:bg-teal-800 text-white font-bold py-2.5 rounded-xl text-sm">Registrar Depósito a BAC</button>
+          </form>
+
+          <h3 class="text-sm font-bold text-red-600 mb-2"><i class="fa-solid fa-circle-minus mr-1"></i> Gasto / Proveedor</h3>
+          <form id="formFarmaSalida" class="space-y-2.5">
+            <div class="grid grid-cols-2 gap-2">
+              <select id="fsCuenta" class="px-3 py-2 rounded-lg border border-slate-300 text-sm">
+                <option value="caja">Sale de Caja (Vueltos)</option>
+                <option value="bac">Sale de BAC</option>
+              </select>
+              <input id="fsMonto" type="number" step="0.01" min="0.01" required placeholder="Monto Q" class="px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+            </div>
+            <input id="fsNota" type="text" required placeholder="Ej. Pago Lancasco, Energía, Retiro" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+            <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-2 rounded-xl text-sm">Guardar Gasto</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Historial Farmahorro -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-3.5 border-b border-slate-100 font-bold text-sm">Movimientos Farmahorro (90 días)</div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+              <tr>
+                <th class="p-3">Fecha</th>
+                <th class="p-3">Movimiento</th>
+                <th class="p-3">Cuenta</th>
+                <th class="p-3">Detalle</th>
+                <th class="p-3 text-right">Monto</th>
+                <th class="p-3 text-right">SAT</th>
+                <th class="p-3 text-center">Borrar</th>
+              </tr>
+            </thead>
+            <tbody id="tablaFarma" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- MÓDULO 3: RESUMEN GLOBAL (AMBOS NEGOCIOS)              -->
+    <!-- ===================================================== -->
+    <section id="mod-resumen" class="mod-panel hidden space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="bg-white p-4 rounded-2xl border border-slate-900 shadow-sm">
+          <p class="text-[11px] font-bold text-slate-600 uppercase">Efectivo Total en Cajas (Vueltos)</p>
+          <p id="rCajaGlobal" class="text-2xl font-extrabold text-slate-900 mt-1">Q 0.00</p>
+          <p class="text-[11px] text-slate-500 mt-1">OSMOTEC + Farmahorro</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-[11px] font-bold text-slate-600 uppercase">Total en Bancos</p>
+          <p id="rBancosGlobal" class="text-2xl font-extrabold text-slate-900 mt-1">Q 0.00</p>
+          <p class="text-[11px] text-slate-500 mt-1">Banrural + BAC</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-cyan-200 shadow-sm">
+          <p class="text-[11px] font-bold text-cyan-800 uppercase">Total Depositado (Mes)</p>
+          <p id="rDepositadoGlobal" class="text-2xl font-extrabold text-cyan-700 mt-1">Q 0.00</p>
+          <p class="text-[11px] text-slate-500 mt-1">Caja → Banrural y BAC</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-indigo-200 shadow-sm">
+          <p class="text-[11px] font-bold text-indigo-800 uppercase">SAT (5% Mes)</p>
+          <p id="rSatImpuesto" class="text-2xl font-extrabold text-indigo-700 mt-1">Q 0.00</p>
+          <p class="text-[11px] text-slate-500 mt-1">Declarado mes: <strong id="rSatMes">Q 0.00</strong></p>
+        </div>
+      </div>
+
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+        <div class="flex justify-between items-center">
+          <h2 class="text-sm font-bold">Comparativa por Negocio</h2>
+          <span class="text-xs text-slate-500">Tope anual Pequeño Contribuyente: Q150,000 (<strong id="rSatPct">0%</strong>)</span>
+        </div>
+        <div class="w-full bg-slate-200 rounded-full h-2">
+          <div id="rSatBar" class="bg-indigo-600 h-2 rounded-full" style="width: 0%"></div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs sm:text-sm">
+            <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+              <tr>
+                <th class="p-3">Negocio</th>
+                <th class="p-3">Banco</th>
+                <th class="p-3 text-right">Caja (Vueltos)</th>
+                <th class="p-3 text-right">Banco</th>
+                <th class="p-3 text-right">Depositado (Mes)</th>
+                <th class="p-3 text-right">Fiado Pendiente</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              <tr>
+                <td class="p-3 font-bold text-blue-700">OSMOTEC</td>
+                <td class="p-3">Banrural</td>
+                <td id="rOCaja" class="p-3 text-right font-semibold">Q 0.00</td>
+                <td id="rOBanco" class="p-3 text-right font-semibold">Q 0.00</td>
+                <td id="rODep" class="p-3 text-right text-cyan-700 font-semibold">Q 0.00</td>
+                <td id="rOFiado" class="p-3 text-right text-amber-600 font-bold">Q 0.00</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-bold text-emerald-700">Farmahorro</td>
+                <td class="p-3">BAC</td>
+                <td id="rFCaja" class="p-3 text-right font-semibold">Q 0.00</td>
+                <td id="rFBanco" class="p-3 text-right font-semibold">Q 0.00</td>
+                <td id="rFDep" class="p-3 text-right text-teal-700 font-semibold">Q 0.00</td>
+                <td class="p-3 text-right text-slate-400">-</td>
+              </tr>
+            </tbody>
           </table>
         </div>
       </div>
     </section>
   </div>
 
-  <!-- MODAL PARA ABONAR / PAGAR FIADO -->
+  <!-- MODAL ABONO FIADO OSMOTEC -->
   <div id="modalAbono" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
     <div class="bg-white rounded-2xl p-5 w-full max-w-sm shadow-xl">
-      <h3 class="font-bold text-base mb-1">Abonar / Pagar Deuda</h3>
+      <h3 class="font-bold text-base mb-1">Abonar Deuda OSMOTEC</h3>
       <p id="abonoInfo" class="text-xs text-slate-500 mb-4"></p>
       <form id="formAbono" class="space-y-3">
         <input type="hidden" id="abonoId" />
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Fecha</label>
-          <input id="abonoFecha" type="date" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Monto a pagar (Q)</label>
-          <input id="abonoMonto" type="number" step="0.01" min="0.01" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">¿De dónde sale el dinero?</label>
-          <select id="abonoCuenta" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm">
-            <option value="caja">Caja OSMOTEC</option>
-            <option value="banrural">Cuenta Banrural</option>
-          </select>
-        </div>
+        <input id="abonoFecha" type="date" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+        <input id="abonoMonto" type="number" step="0.01" min="0.01" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+        <select id="abonoCuenta" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm">
+          <option value="caja">Sale de Caja OSMOTEC (Vueltos)</option>
+          <option value="banrural">Sale de Banrural</option>
+        </select>
         <div class="flex gap-2 pt-2">
           <button type="button" id="cancelarAbono" class="flex-1 py-2 rounded-lg border border-slate-300 text-sm font-semibold">Cancelar</button>
-          <button type="submit" class="flex-1 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-sm font-bold">Registrar Pago</button>
+          <button type="submit" class="flex-1 py-2 rounded-lg bg-amber-600 text-white text-sm font-bold">Abonar</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- FIREBASE SDK -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
@@ -375,9 +411,6 @@
       collection, addDoc, onSnapshot, query, where, orderBy, deleteDoc, doc, updateDoc
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    // ========================================================
-    // USUARIO Y CLAVE DE ACCESO (CÁMBIALOS CUANDO QUIERAS)
-    // ========================================================
     const ADMIN_USER = "administrador";
     const ADMIN_PASS = "2027";
 
@@ -400,7 +433,7 @@
     const Q = (n) => "Q " + Number(n || 0).toLocaleString("es-GT", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const hoyISO = () => new Date().toISOString().split("T")[0];
 
-    ["fFecha", "fsFecha", "oFecha", "osFecha", "fiFecha", "abonoFecha"].forEach(id => {
+    ["oFecha", "odFecha", "fiFecha", "fFecha", "fdFecha", "abonoFecha"].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.value = hoyISO();
     });
@@ -418,20 +451,22 @@
       document.getElementById("oPreviewSat").textContent = Q((parseFloat(e.target.value) || 0) * 0.05);
     });
 
-    document.querySelectorAll(".tab-btn").forEach(btn => {
+    // Cambiar entre 3 módulos
+    document.querySelectorAll(".mod-btn").forEach(btn => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("tab-active"));
-        btn.classList.add("tab-active");
-        document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
-        document.getElementById("tab-" + btn.dataset.tab).classList.remove("hidden");
+        document.querySelectorAll(".mod-btn").forEach(b => b.classList.remove("mod-active"));
+        btn.classList.add("mod-active");
+        document.querySelectorAll(".mod-panel").forEach(p => p.classList.add("hidden"));
+        document.getElementById("mod-" + btn.dataset.mod).classList.remove("hidden");
       });
     });
 
-    // CONTROL DE ACCESO LOCAL
+    // Login
     const loginScreen = document.getElementById("loginScreen");
     const appScreen = document.getElementById("appScreen");
     let listenersIniciados = false;
     let fiadosData = [];
+    let ultimoFiadoTotal = 0;
 
     function abrirApp() {
       loginScreen.classList.add("hidden");
@@ -441,18 +476,14 @@
         iniciarListeners();
       }
     }
-
-    if (sessionStorage.getItem("finanzas_admin_ok") === "1") {
-      abrirApp();
-    }
+    if (sessionStorage.getItem("finanzas_admin_ok") === "1") abrirApp();
 
     document.getElementById("loginForm").addEventListener("submit", (e) => {
       e.preventDefault();
-      const user = document.getElementById("loginUser").value.trim().toLowerCase();
-      const pass = document.getElementById("loginPass").value;
+      const u = document.getElementById("loginUser").value.trim().toLowerCase();
+      const p = document.getElementById("loginPass").value;
       const err = document.getElementById("loginError");
-
-      if (user === ADMIN_USER.toLowerCase() && pass === ADMIN_PASS) {
+      if (u === ADMIN_USER && p === ADMIN_PASS) {
         err.classList.add("hidden");
         sessionStorage.setItem("finanzas_admin_ok", "1");
         abrirApp();
@@ -472,121 +503,144 @@
     function iniciarListeners() {
       const hace90 = new Date();
       hace90.setDate(hace90.getDate() - 90);
-      const fechaCorte = hace90.toISOString().split("T")[0];
+      const corte = hace90.toISOString().split("T")[0];
 
-      const qMov = query(collection(db, "movimientos"), where("fecha", ">=", fechaCorte), orderBy("fecha", "desc"));
-      onSnapshot(qMov, (snap) => {
-        const docs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        renderMovimientos(docs);
+      onSnapshot(query(collection(db, "movimientos"), where("fecha", ">=", corte), orderBy("fecha", "desc")), (snap) => {
+        renderTodo(snap.docs.map(d => ({ id: d.id, ...d.data() })));
       });
 
-      const qFiados = query(collection(db, "fiados_osmotec"), where("saldo", ">", 0));
-      onSnapshot(qFiados, (snap) => {
+      onSnapshot(query(collection(db, "fiados_osmotec"), where("saldo", ">", 0)), (snap) => {
         fiadosData = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         renderFiados();
       });
     }
 
-    function renderMovimientos(lista) {
-      let farmaCaja = 0, farmaBac = 0, osmoCaja = 0, osmoBanrural = 0;
-      let bacComMes = 0, satMes = 0, satAnual = 0;
+    function renderTodo(lista) {
+      const mes = hoyISO().slice(0, 7);
+      const anio = hoyISO().slice(0, 4);
 
-      const mesActual = hoyISO().slice(0, 7);
-      const anioActual = hoyISO().slice(0, 4);
+      let oCaja = 0, oBanco = 0, oDepMes = 0;
+      let fCaja = 0, fBanco = 0, fDepMes = 0, fComMes = 0;
+      let satMes = 0, satAnual = 0;
 
-      const tbody = document.getElementById("tablaHistorial");
-      tbody.innerHTML = "";
+      const tbodyO = document.getElementById("tablaOsmo");
+      const tbodyF = document.getElementById("tablaFarma");
+      tbodyO.innerHTML = "";
+      tbodyF.innerHTML = "";
 
       lista.forEach(m => {
         const val = Number(m.monto || 0);
         const sat = Number(m.montoSat || 0);
-
-        if (m.negocio === "farmahorro") {
-          if (m.cuenta === "caja") farmaCaja += val;
-          if (m.cuenta === "bac") farmaBac += val;
-          if (m.categoria === "comision_bac" && m.fecha.startsWith(mesActual)) {
-            bacComMes += Math.abs(val);
-          }
-        } else if (m.negocio === "osmotec") {
-          if (m.cuenta === "caja") osmoCaja += val;
-          if (m.cuenta === "banrural") osmoBanrural += val;
-        }
+        const esMes = (m.fecha || "").startsWith(mes);
+        const esAnio = (m.fecha || "").startsWith(anio);
 
         if (sat > 0) {
-          if (m.fecha.startsWith(mesActual)) satMes += sat;
-          if (m.fecha.startsWith(anioActual)) satAnual += sat;
+          if (esMes) satMes += sat;
+          if (esAnio) satAnual += sat;
         }
 
+        const etiqueta = m.categoria === "deposito"
+          ? `<span class="px-2 py-0.5 rounded bg-cyan-100 text-cyan-800 font-bold">DEPÓSITO</span>`
+          : m.categoria === "comision_bac"
+          ? `<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-700 font-bold">COMISIÓN 3%</span>`
+          : val >= 0
+          ? `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">ENTRADA</span>`
+          : `<span class="px-2 py-0.5 rounded bg-red-100 text-red-700 font-bold">SALIDA</span>`;
+
         const tr = document.createElement("tr");
-        const colorMonto = val >= 0 ? "text-emerald-700 font-bold" : "text-red-600 font-bold";
         tr.innerHTML = `
           <td class="p-3 whitespace-nowrap">${m.fecha}</td>
-          <td class="p-3 capitalize">${m.negocio === "farmahorro" ? "Farmahorro" : "OSMOTEC"}</td>
-          <td class="p-3 uppercase">${m.cuenta}</td>
+          <td class="p-3 whitespace-nowrap">${etiqueta}</td>
+          <td class="p-3 uppercase font-semibold">${m.cuenta}</td>
           <td class="p-3">${m.nota || ""}</td>
-          <td class="p-3 text-right whitespace-nowrap ${colorMonto}">${Q(val)}</td>
+          <td class="p-3 text-right whitespace-nowrap font-bold ${val >= 0 ? "text-emerald-700" : "text-red-600"}">${Q(val)}</td>
           <td class="p-3 text-right whitespace-nowrap text-indigo-700">${sat > 0 ? Q(sat) : "-"}</td>
-          <td class="p-3 text-center">
-            <button data-del="${m.id}" class="text-slate-400 hover:text-red-600"><i class="fa-solid fa-trash"></i></button>
-          </td>
+          <td class="p-3 text-center"><button data-del="${m.id}" class="text-slate-400 hover:text-red-600"><i class="fa-solid fa-trash"></i></button></td>
         `;
-        tbody.appendChild(tr);
+
+        if (m.negocio === "osmotec") {
+          if (m.cuenta === "caja") oCaja += val;
+          if (m.cuenta === "banrural") {
+            oBanco += val;
+            if (m.categoria === "deposito" && esMes) oDepMes += val;
+          }
+          tbodyO.appendChild(tr);
+        } else if (m.negocio === "farmahorro") {
+          if (m.cuenta === "caja") fCaja += val;
+          if (m.cuenta === "bac") {
+            fBanco += val;
+            if (m.categoria === "deposito" && esMes) fDepMes += val;
+            if (m.categoria === "comision_bac" && esMes) fComMes += Math.abs(val);
+          }
+          tbodyF.appendChild(tr);
+        }
       });
 
-      tbody.querySelectorAll("[data-del]").forEach(btn => {
+      document.querySelectorAll("[data-del]").forEach(btn => {
         btn.addEventListener("click", async () => {
-          if (confirm("¿Eliminar este movimiento?")) {
-            await deleteDoc(doc(db, "movimientos", btn.dataset.del));
-          }
+          if (confirm("¿Eliminar este movimiento?")) await deleteDoc(doc(db, "movimientos", btn.dataset.del));
         });
       });
 
-      document.getElementById("farmaCaja").textContent = Q(farmaCaja);
-      document.getElementById("farmaBac").textContent = Q(farmaBac);
-      document.getElementById("farmaTotal").textContent = Q(farmaCaja + farmaBac);
+      // OSMOTEC
+      document.getElementById("oCajaReal").textContent = Q(oCaja);
+      document.getElementById("oBancoReal").textContent = Q(oBanco);
+      document.getElementById("oDepositadoMes").textContent = Q(oDepMes);
 
-      document.getElementById("osmoCaja").textContent = Q(osmoCaja);
-      document.getElementById("osmoBanrural").textContent = Q(osmoBanrural);
-      document.getElementById("osmoTotal").textContent = Q(osmoCaja + osmoBanrural);
+      // Farmahorro
+      document.getElementById("fCajaReal").textContent = Q(fCaja);
+      document.getElementById("fBancoReal").textContent = Q(fBanco);
+      document.getElementById("fDepositadoMes").textContent = Q(fDepMes);
+      document.getElementById("fComisionMes").textContent = Q(fComMes);
 
-      document.getElementById("bacComisionMes").textContent = Q(bacComMes);
-      document.getElementById("satMesMonto").textContent = Q(satMes);
-      document.getElementById("satMesImpuesto").textContent = Q(satMes * 0.05);
+      // Resumen
+      document.getElementById("rCajaGlobal").textContent = Q(oCaja + fCaja);
+      document.getElementById("rBancosGlobal").textContent = Q(oBanco + fBanco);
+      document.getElementById("rDepositadoGlobal").textContent = Q(oDepMes + fDepMes);
+      document.getElementById("rSatMes").textContent = Q(satMes);
+      document.getElementById("rSatImpuesto").textContent = Q(satMes * 0.05);
 
       const pct = Math.min(100, (satAnual / 150000) * 100);
-      document.getElementById("satAnualPct").textContent = pct.toFixed(1) + "%";
-      document.getElementById("satBar").style.width = pct + "%";
+      document.getElementById("rSatPct").textContent = pct.toFixed(1) + "%";
+      document.getElementById("rSatBar").style.width = pct + "%";
+
+      document.getElementById("rOCaja").textContent = Q(oCaja);
+      document.getElementById("rOBanco").textContent = Q(oBanco);
+      document.getElementById("rODep").textContent = Q(oDepMes);
+      document.getElementById("rFCaja").textContent = Q(fCaja);
+      document.getElementById("rFBanco").textContent = Q(fBanco);
+      document.getElementById("rFDep").textContent = Q(fDepMes);
     }
 
     function renderFiados() {
       const cont = document.getElementById("listaFiados");
-      let total = 0;
       cont.innerHTML = "";
+      let total = 0;
 
       if (fiadosData.length === 0) {
-        cont.innerHTML = `<p class="p-4 text-center text-slate-400">No tienes deudas pendientes en OSMOTEC.</p>`;
+        cont.innerHTML = `<p class="p-3 text-center text-slate-400">Sin fiados pendientes.</p>`;
       }
 
       fiadosData.forEach(f => {
         total += Number(f.saldo || 0);
         const div = document.createElement("div");
-        div.className = "p-4 flex items-center justify-between gap-3";
+        div.className = "py-2.5 flex items-center justify-between gap-2";
         div.innerHTML = `
           <div>
-            <p class="font-bold text-slate-800">${f.proveedor} <span class="text-xs font-normal text-slate-500">(${f.fecha})</span></p>
-            <p class="text-xs text-slate-600">${f.detalle} • Total original: ${Q(f.total)}</p>
+            <p class="font-bold text-slate-800">${f.proveedor}</p>
+            <p class="text-[11px] text-slate-500">${f.detalle}</p>
           </div>
-          <div class="flex items-center gap-3">
-            <span class="font-extrabold text-amber-600 whitespace-nowrap">${Q(f.saldo)}</span>
-            <button data-abonar="${f.id}" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg">
-              Abonar
-            </button>
+          <div class="flex items-center gap-2">
+            <span class="font-extrabold text-amber-600">${Q(f.saldo)}</span>
+            <button data-abonar="${f.id}" class="bg-amber-600 text-white px-2.5 py-1 rounded text-[11px] font-bold">Abonar</button>
           </div>
         `;
         cont.appendChild(div);
       });
 
-      document.getElementById("osmoDeuda").textContent = Q(total);
+      ultimoFiadoTotal = total;
+      document.getElementById("oFiadoTotal").textContent = Q(total);
+      document.getElementById("rOFiado").textContent = Q(total);
 
       cont.querySelectorAll("[data-abonar]").forEach(btn => {
         btn.addEventListener("click", () => {
@@ -600,62 +654,7 @@
       });
     }
 
-    document.getElementById("formFarmaVenta").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const fecha = document.getElementById("fFecha").value;
-      const ef = parseFloat(document.getElementById("fEfectivo").value) || 0;
-      const pos = parseFloat(document.getElementById("fPos").value) || 0;
-      const sat = parseFloat(document.getElementById("fSat").value) || 0;
-      const nota = document.getElementById("fNota").value || "Cierre diario";
-
-      if (ef > 0) {
-        await addDoc(collection(db, "movimientos"), {
-          fecha, negocio: "farmahorro", cuenta: "caja", categoria: "venta_efectivo",
-          monto: ef, montoSat: sat, nota: `Efectivo: ${nota}`
-        });
-      }
-      if (pos > 0) {
-        const com = pos * 0.03;
-        await addDoc(collection(db, "movimientos"), {
-          fecha, negocio: "farmahorro", cuenta: "bac", categoria: "venta_pos",
-          monto: pos, montoSat: ef > 0 ? 0 : sat, nota: `POS BAC bruto: ${nota}`
-        });
-        await addDoc(collection(db, "movimientos"), {
-          fecha, negocio: "farmahorro", cuenta: "bac", categoria: "comision_bac",
-          monto: -com, montoSat: 0, nota: `Comisión BAC 3% (${nota})`
-        });
-      }
-      if (ef === 0 && pos === 0 && sat > 0) {
-        await addDoc(collection(db, "movimientos"), {
-          fecha, negocio: "farmahorro", cuenta: "caja", categoria: "solo_sat",
-          monto: 0, montoSat: sat, nota: `Declaración SAT: ${nota}`
-        });
-      }
-      e.target.reset();
-      document.getElementById("fFecha").value = hoyISO();
-      document.getElementById("fPreviewComision").textContent = "Q 0.00";
-      document.getElementById("fPreviewNeto").textContent = "Q 0.00";
-      document.getElementById("fPreviewSat").textContent = "Q 0.00";
-    });
-
-    document.getElementById("formFarmaSalida").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const fecha = document.getElementById("fsFecha").value;
-      const tipo = document.getElementById("fsTipo").value;
-      const cuenta = document.getElementById("fsCuenta").value;
-      const monto = parseFloat(document.getElementById("fsMonto").value) || 0;
-      const nota = document.getElementById("fsNota").value;
-
-      if (tipo === "deposito") {
-        await addDoc(collection(db, "movimientos"), { fecha, negocio: "farmahorro", cuenta: "caja", categoria: "deposito", monto: -monto, montoSat: 0, nota: `Depósito a BAC: ${nota}` });
-        await addDoc(collection(db, "movimientos"), { fecha, negocio: "farmahorro", cuenta: "bac", categoria: "deposito", monto: monto, montoSat: 0, nota: `Depósito desde Caja: ${nota}` });
-      } else {
-        await addDoc(collection(db, "movimientos"), { fecha, negocio: "farmahorro", cuenta, categoria: "gasto", monto: -monto, montoSat: 0, nota });
-      }
-      e.target.reset();
-      document.getElementById("fsFecha").value = hoyISO();
-    });
-
+    // OSMOTEC handlers
     document.getElementById("formOsmoVenta").addEventListener("submit", async (e) => {
       e.preventDefault();
       const fecha = document.getElementById("oFecha").value;
@@ -664,33 +663,32 @@
       const sat = parseFloat(document.getElementById("oSat").value) || 0;
       const nota = document.getElementById("oNota").value || "Cierre diario";
 
-      if (ef > 0) {
-        await addDoc(collection(db, "movimientos"), { fecha, negocio: "osmotec", cuenta: "caja", categoria: "venta_efectivo", monto: ef, montoSat: sat, nota: `Efectivo: ${nota}` });
-      }
-      if (ban > 0) {
-        await addDoc(collection(db, "movimientos"), { fecha, negocio: "osmotec", cuenta: "banrural", categoria: "venta_banco", monto: ban, montoSat: ef > 0 ? 0 : sat, nota: `Banrural: ${nota}` });
-      }
+      if (ef > 0) await addDoc(collection(db, "movimientos"), { fecha, negocio: "osmotec", cuenta: "caja", categoria: "venta", monto: ef, montoSat: sat, nota: `Efectivo: ${nota}` });
+      if (ban > 0) await addDoc(collection(db, "movimientos"), { fecha, negocio: "osmotec", cuenta: "banrural", categoria: "venta", monto: ban, montoSat: ef > 0 ? 0 : sat, nota: `Banrural: ${nota}` });
+      if (ef === 0 && ban === 0 && sat > 0) await addDoc(collection(db, "movimientos"), { fecha, negocio: "osmotec", cuenta: "caja", categoria: "solo_sat", monto: 0, montoSat: sat, nota: `SAT: ${nota}` });
       e.target.reset();
       document.getElementById("oFecha").value = hoyISO();
       document.getElementById("oPreviewSat").textContent = "Q 0.00";
     });
 
+    document.getElementById("formOsmoDeposito").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fecha = document.getElementById("odFecha").value;
+      const monto = parseFloat(document.getElementById("odMonto").value) || 0;
+      const nota = document.getElementById("odNota").value || "Depósito Banrural";
+      await addDoc(collection(db, "movimientos"), { fecha, negocio: "osmotec", cuenta: "caja", categoria: "deposito", monto: -monto, montoSat: 0, nota: `Retiro de caja para depósito: ${nota}` });
+      await addDoc(collection(db, "movimientos"), { fecha, negocio: "osmotec", cuenta: "banrural", categoria: "deposito", monto, montoSat: 0, nota: `Depósito desde caja: ${nota}` });
+      e.target.reset();
+      document.getElementById("odFecha").value = hoyISO();
+    });
+
     document.getElementById("formOsmoSalida").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const fecha = document.getElementById("osFecha").value;
-      const tipo = document.getElementById("osTipo").value;
       const cuenta = document.getElementById("osCuenta").value;
       const monto = parseFloat(document.getElementById("osMonto").value) || 0;
       const nota = document.getElementById("osNota").value;
-
-      if (tipo === "deposito") {
-        await addDoc(collection(db, "movimientos"), { fecha, negocio: "osmotec", cuenta: "caja", categoria: "deposito", monto: -monto, montoSat: 0, nota: `Depósito a Banrural: ${nota}` });
-        await addDoc(collection(db, "movimientos"), { fecha, negocio: "osmotec", cuenta: "banrural", categoria: "deposito", monto: monto, montoSat: 0, nota: `Depósito desde Caja: ${nota}` });
-      } else {
-        await addDoc(collection(db, "movimientos"), { fecha, negocio: "osmotec", cuenta, categoria: "gasto", monto: -monto, montoSat: 0, nota });
-      }
+      await addDoc(collection(db, "movimientos"), { fecha: hoyISO(), negocio: "osmotec", cuenta, categoria: "gasto", monto: -monto, montoSat: 0, nota });
       e.target.reset();
-      document.getElementById("osFecha").value = hoyISO();
     });
 
     document.getElementById("formFiado").addEventListener("submit", async (e) => {
@@ -700,8 +698,7 @@
         fecha: document.getElementById("fiFecha").value,
         proveedor: document.getElementById("fiProveedor").value,
         detalle: document.getElementById("fiDetalle").value,
-        total: monto,
-        saldo: monto
+        total: monto, saldo: monto
       });
       e.target.reset();
       document.getElementById("fiFecha").value = hoyISO();
@@ -713,19 +710,55 @@
       const id = document.getElementById("abonoId").value;
       const item = fiadosData.find(x => x.id === id);
       if (!item) return;
-
       const monto = parseFloat(document.getElementById("abonoMonto").value) || 0;
       const cuenta = document.getElementById("abonoCuenta").value;
       const fecha = document.getElementById("abonoFecha").value;
-
-      const nuevoSaldo = Math.max(0, Number(item.saldo) - monto);
-      await updateDoc(doc(db, "fiados_osmotec", id), { saldo: nuevoSaldo });
-      await addDoc(collection(db, "movimientos"), {
-        fecha, negocio: "osmotec", cuenta, categoria: "pago_fiado",
-        monto: -monto, montoSat: 0, nota: `Abono fiado: ${item.proveedor} (${item.detalle})`
-      });
-
+      await updateDoc(doc(db, "fiados_osmotec", id), { saldo: Math.max(0, Number(item.saldo) - monto) });
+      await addDoc(collection(db, "movimientos"), { fecha, negocio: "osmotec", cuenta, categoria: "pago_fiado", monto: -monto, montoSat: 0, nota: `Abono fiado: ${item.proveedor}` });
       document.getElementById("modalAbono").classList.add("hidden");
+    });
+
+    // Farmahorro handlers
+    document.getElementById("formFarmaVenta").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fecha = document.getElementById("fFecha").value;
+      const ef = parseFloat(document.getElementById("fEfectivo").value) || 0;
+      const pos = parseFloat(document.getElementById("fPos").value) || 0;
+      const sat = parseFloat(document.getElementById("fSat").value) || 0;
+      const nota = document.getElementById("fNota").value || "Cierre diario";
+
+      if (ef > 0) await addDoc(collection(db, "movimientos"), { fecha, negocio: "farmahorro", cuenta: "caja", categoria: "venta", monto: ef, montoSat: sat, nota: `Efectivo: ${nota}` });
+      if (pos > 0) {
+        const com = pos * 0.03;
+        await addDoc(collection(db, "movimientos"), { fecha, negocio: "farmahorro", cuenta: "bac", categoria: "venta", monto: pos, montoSat: ef > 0 ? 0 : sat, nota: `POS BAC bruto: ${nota}` });
+        await addDoc(collection(db, "movimientos"), { fecha, negocio: "farmahorro", cuenta: "bac", categoria: "comision_bac", monto: -com, montoSat: 0, nota: `Comisión BAC 3%: ${nota}` });
+      }
+      if (ef === 0 && pos === 0 && sat > 0) await addDoc(collection(db, "movimientos"), { fecha, negocio: "farmahorro", cuenta: "caja", categoria: "solo_sat", monto: 0, montoSat: sat, nota: `SAT: ${nota}` });
+      e.target.reset();
+      document.getElementById("fFecha").value = hoyISO();
+      document.getElementById("fPreviewComision").textContent = "Q 0.00";
+      document.getElementById("fPreviewNeto").textContent = "Q 0.00";
+      document.getElementById("fPreviewSat").textContent = "Q 0.00";
+    });
+
+    document.getElementById("formFarmaDeposito").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fecha = document.getElementById("fdFecha").value;
+      const monto = parseFloat(document.getElementById("fdMonto").value) || 0;
+      const nota = document.getElementById("fdNota").value || "Depósito BAC";
+      await addDoc(collection(db, "movimientos"), { fecha, negocio: "farmahorro", cuenta: "caja", categoria: "deposito", monto: -monto, montoSat: 0, nota: `Retiro de caja para depósito: ${nota}` });
+      await addDoc(collection(db, "movimientos"), { fecha, negocio: "farmahorro", cuenta: "bac", categoria: "deposito", monto, montoSat: 0, nota: `Depósito desde caja: ${nota}` });
+      e.target.reset();
+      document.getElementById("fdFecha").value = hoyISO();
+    });
+
+    document.getElementById("formFarmaSalida").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const cuenta = document.getElementById("fsCuenta").value;
+      const monto = parseFloat(document.getElementById("fsMonto").value) || 0;
+      const nota = document.getElementById("fsNota").value;
+      await addDoc(collection(db, "movimientos"), { fecha: hoyISO(), negocio: "farmahorro", cuenta, categoria: "gasto", monto: -monto, montoSat: 0, nota });
+      e.target.reset();
     });
   </script>
 </body>
