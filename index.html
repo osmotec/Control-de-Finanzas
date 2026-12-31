@@ -27,7 +27,7 @@
 
     .print-header { display: none; }
     @media print {
-      .no-print, [data-del], [data-abonar] { display: none !important; }
+      .no-print, [data-del], [data-abonar], [data-abonar-farma] { display: none !important; }
       body { background: #ffffff !important; padding-bottom: 0 !important; }
       .print-header { display: block !important; }
       .mod-panel { display: block !important; }
@@ -250,11 +250,11 @@
     <!-- MÓDULO 2: FARMAHORRO (BAC)                            -->
     <!-- ===================================================== -->
     <section id="mod-farmahorro" class="mod-panel hidden space-y-4">
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
         <div class="bg-white p-4 rounded-2xl border border-emerald-200 shadow-sm">
-          <p class="text-[11px] font-bold text-emerald-700 uppercase">Efectivo Real en Caja (Vueltos)</p>
+          <p class="text-[11px] font-bold text-emerald-700 uppercase">Efectivo Real en Caja</p>
           <p id="fCajaReal" class="text-2xl font-extrabold text-slate-900 mt-1">Q 0.00</p>
-          <p class="text-[11px] text-slate-500 mt-1">Disponible para cambio diario</p>
+          <p class="text-[11px] text-slate-500 mt-1">Disponible para vueltos</p>
         </div>
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
           <p class="text-[11px] font-bold text-slate-600 uppercase">Banco BAC (Neto)</p>
@@ -271,9 +271,14 @@
           <p id="fComisionMes" class="text-2xl font-extrabold text-rose-600 mt-1">Q 0.00</p>
           <p class="text-[11px] text-slate-500 mt-1">Descontado en el mes</p>
         </div>
+        <div class="bg-white p-4 rounded-2xl border border-amber-200 shadow-sm">
+          <p class="text-[11px] font-bold text-amber-700 uppercase">Fiado Pendiente</p>
+          <p id="fFiadoTotal" class="text-2xl font-extrabold text-amber-600 mt-1">Q 0.00</p>
+          <p class="text-[11px] text-slate-500 mt-1">Droguerías / proveedores</p>
+        </div>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-5">
           <div>
             <h2 class="text-sm font-bold text-emerald-700 mb-3"><i class="fa-solid fa-cash-register mr-1"></i> Venta / Cierre Farmahorro</h2>
@@ -363,6 +368,20 @@
             <input id="fsNota" type="text" required placeholder="Ej. Pago Lancasco, Energía, Retiro" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
             <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-2 rounded-xl text-sm">Guardar Gasto</button>
           </form>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-amber-200 shadow-sm flex flex-col">
+          <h2 class="text-sm font-bold text-amber-800 mb-3"><i class="fa-solid fa-handshake mr-1"></i> Mercadería Fiada (Farmahorro)</h2>
+          <form id="formFiadoFarma" class="space-y-2 mb-3 pb-3 border-b border-slate-100">
+            <div class="grid grid-cols-2 gap-2">
+              <input id="fifFecha" type="date" required class="px-2.5 py-2 rounded-lg border border-slate-300 text-xs" />
+              <input id="fifMonto" type="number" step="0.01" min="0.01" required placeholder="Monto Q" class="px-2.5 py-2 rounded-lg border border-slate-300 text-xs" />
+            </div>
+            <input id="fifProveedor" type="text" required placeholder="Droguería / Proveedor (ej. Lancasco)" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs" />
+            <input id="fifDetalle" type="text" required placeholder="Factura / Pedido" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs" />
+            <button type="submit" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-2 rounded-lg text-xs">Agregar Deuda Fiada</button>
+          </form>
+          <div id="listaFiadosFarma" class="divide-y divide-slate-100 text-xs overflow-y-auto max-h-56"></div>
         </div>
       </div>
 
@@ -467,9 +486,15 @@
                 <td id="rFCaja" class="p-3 text-right font-semibold">Q 0.00</td>
                 <td id="rFBanco" class="p-3 text-right font-semibold">Q 0.00</td>
                 <td id="rFDep" class="p-3 text-right text-teal-700 font-semibold">Q 0.00</td>
-                <td class="p-3 text-right text-slate-400">-</td>
+                <td id="rFFiado" class="p-3 text-right text-amber-600 font-bold">Q 0.00</td>
               </tr>
             </tbody>
+            <tfoot class="bg-slate-50 border-t border-slate-200 font-extrabold text-slate-900">
+              <tr>
+                <td colspan="5" class="p-3 text-right">Total Fiado Pendiente Consolidado:</td>
+                <td id="rFiadoTotalGlobal" class="p-3 text-right text-amber-700">Q 0.00</td>
+              </tr>
+            </tfoot>
           </table>
         </div>
       </div>
@@ -550,6 +575,27 @@
     </div>
   </div>
 
+  <!-- MODAL ABONO FIADO FARMAHORRO -->
+  <div id="modalAbonoFarma" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl p-5 w-full max-w-sm shadow-xl">
+      <h3 class="font-bold text-base mb-1">Abonar Deuda Farmahorro</h3>
+      <p id="abonoFarmaInfo" class="text-xs text-slate-500 mb-4"></p>
+      <form id="formAbonoFarma" class="space-y-3">
+        <input type="hidden" id="abonoFarmaId" />
+        <input id="abonoFarmaFecha" type="date" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+        <input id="abonoFarmaMonto" type="number" step="0.01" min="0.01" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+        <select id="abonoFarmaCuenta" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm">
+          <option value="caja">Sale de Caja Farmahorro (Vueltos)</option>
+          <option value="bac">Sale de Banco BAC</option>
+        </select>
+        <div class="flex gap-2 pt-2">
+          <button type="button" id="cancelarAbonoFarma" class="flex-1 py-2 rounded-lg border border-slate-300 text-sm font-semibold">Cancelar</button>
+          <button type="submit" class="flex-1 py-2 rounded-lg bg-amber-600 text-white text-sm font-bold">Abonar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
@@ -614,7 +660,7 @@
       return new Date(d.getTime() - off).toISOString().split("T")[0];
     };
 
-    ["oFecha", "oiFecha", "odFecha", "osFecha", "fiFecha", "fFecha", "fiFFecha", "fdFecha", "fsFecha", "abonoFecha"].forEach(id => {
+    ["oFecha", "oiFecha", "odFecha", "osFecha", "fiFecha", "fFecha", "fiFFecha", "fdFecha", "fsFecha", "fifFecha", "abonoFecha", "abonoFarmaFecha"].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.value = hoyISO();
     });
@@ -674,6 +720,7 @@
     });
 
     let fiadosData = [];
+    let fiadosFarmaData = [];
     let ultimosMovimientos = [];
 
     function obtenerMovimientosFiltrados() {
@@ -744,7 +791,26 @@
           .map(d => ({ id: d.id, ...d.data() }))
           .filter(f => Number(f.saldo || 0) > 0);
         renderFiados();
+        actualizarTotalesFiados();
       });
+
+      onSnapshot(collection(db, "fiados_farmahorro"), (snap) => {
+        fiadosFarmaData = snap.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .filter(f => Number(f.saldo || 0) > 0);
+        renderFiadosFarma();
+        actualizarTotalesFiados();
+      });
+    }
+
+    function actualizarTotalesFiados() {
+      const totalO = fiadosData.reduce((acc, f) => acc + Number(f.saldo || 0), 0);
+      const totalF = fiadosFarmaData.reduce((acc, f) => acc + Number(f.saldo || 0), 0);
+      document.getElementById("oFiadoTotal").textContent = Q(totalO);
+      document.getElementById("rOFiado").textContent = Q(totalO);
+      document.getElementById("fFiadoTotal").textContent = Q(totalF);
+      document.getElementById("rFFiado").textContent = Q(totalF);
+      document.getElementById("rFiadoTotalGlobal").textContent = Q(totalO + totalF);
     }
 
     function imprimirReporte() {
@@ -875,14 +941,10 @@
     function renderFiados() {
       const cont = document.getElementById("listaFiados");
       cont.innerHTML = "";
-      let total = 0;
-
       if (fiadosData.length === 0) {
         cont.innerHTML = `<p class="p-3 text-center text-slate-400">Sin fiados pendientes.</p>`;
       }
-
       fiadosData.forEach(f => {
-        total += Number(f.saldo || 0);
         const div = document.createElement("div");
         div.className = "py-2.5 flex items-center justify-between gap-2";
         div.innerHTML = `
@@ -897,10 +959,6 @@
         `;
         cont.appendChild(div);
       });
-
-      document.getElementById("oFiadoTotal").textContent = Q(total);
-      document.getElementById("rOFiado").textContent = Q(total);
-
       cont.querySelectorAll("[data-abonar]").forEach(btn => {
         btn.addEventListener("click", () => {
           const item = fiadosData.find(x => x.id === btn.dataset.abonar);
@@ -909,6 +967,39 @@
           document.getElementById("abonoInfo").textContent = `${item.proveedor} - ${item.detalle} (Saldo: ${Q(item.saldo)})`;
           document.getElementById("abonoMonto").value = item.saldo;
           document.getElementById("modalAbono").classList.remove("hidden");
+        });
+      });
+    }
+
+    function renderFiadosFarma() {
+      const cont = document.getElementById("listaFiadosFarma");
+      cont.innerHTML = "";
+      if (fiadosFarmaData.length === 0) {
+        cont.innerHTML = `<p class="p-3 text-center text-slate-400">Sin fiados pendientes.</p>`;
+      }
+      fiadosFarmaData.forEach(f => {
+        const div = document.createElement("div");
+        div.className = "py-2.5 flex items-center justify-between gap-2";
+        div.innerHTML = `
+          <div>
+            <p class="font-bold text-slate-800">${f.proveedor}</p>
+            <p class="text-[11px] text-slate-500">${f.detalle}</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="font-extrabold text-amber-600">${Q(f.saldo)}</span>
+            <button data-abonar-farma="${f.id}" class="bg-amber-600 text-white px-2.5 py-1 rounded text-[11px] font-bold">Abonar</button>
+          </div>
+        `;
+        cont.appendChild(div);
+      });
+      cont.querySelectorAll("[data-abonar-farma]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const item = fiadosFarmaData.find(x => x.id === btn.dataset.abonarFarma);
+          if (!item) return;
+          document.getElementById("abonoFarmaId").value = item.id;
+          document.getElementById("abonoFarmaInfo").textContent = `${item.proveedor} - ${item.detalle} (Saldo: ${Q(item.saldo)})`;
+          document.getElementById("abonoFarmaMonto").value = item.saldo;
+          document.getElementById("modalAbonoFarma").classList.remove("hidden");
         });
       });
     }
@@ -1042,6 +1133,48 @@
     });
 
     // Farmahorro handlers
+    document.getElementById("formFiadoFarma").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const monto = parseFloat(document.getElementById("fifMonto").value) || 0;
+      try {
+        const batch = writeBatch(db);
+        const ref = doc(collection(db, "fiados_farmahorro"));
+        batch.set(ref, {
+          fecha: document.getElementById("fifFecha").value,
+          proveedor: document.getElementById("fifProveedor").value,
+          detalle: document.getElementById("fifDetalle").value,
+          total: monto, saldo: monto
+        });
+        await batch.commit();
+        e.target.reset();
+        document.getElementById("fifFecha").value = hoyISO();
+      } catch (err) {
+        alert("Error al guardar fiado Farmahorro: " + err.message);
+      }
+    });
+
+    document.getElementById("cancelarAbonoFarma").addEventListener("click", () => document.getElementById("modalAbonoFarma").classList.add("hidden"));
+    document.getElementById("formAbonoFarma").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = document.getElementById("abonoFarmaId").value;
+      const item = fiadosFarmaData.find(x => x.id === id);
+      if (!item) return;
+      const monto = parseFloat(document.getElementById("abonoFarmaMonto").value) || 0;
+      const cuenta = document.getElementById("abonoFarmaCuenta").value;
+      const fecha = document.getElementById("abonoFarmaFecha").value;
+      try {
+        const batch = writeBatch(db);
+        batch.update(doc(db, "fiados_farmahorro", id), { saldo: Math.max(0, Number(item.saldo) - monto) });
+        batch.set(doc(collection(db, "movimientos")), {
+          fecha, negocio: "farmahorro", cuenta, categoria: "pago_fiado", monto: -monto, montoSat: 0, nota: `Abono fiado: ${item.proveedor}`
+        });
+        await batch.commit();
+        document.getElementById("modalAbonoFarma").classList.add("hidden");
+      } catch (err) {
+        alert("Error al registrar abono Farmahorro: " + err.message);
+      }
+    });
+
     document.getElementById("formFarmaInicial").addEventListener("submit", async (e) => {
       e.preventDefault();
       const fecha = document.getElementById("fiFFecha").value;
