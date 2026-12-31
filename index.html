@@ -27,7 +27,7 @@
 
     .print-header { display: none; }
     @media print {
-      .no-print, [data-del], [data-abonar], [data-abonar-farma] { display: none !important; }
+      .no-print, [data-del], [data-abonar], [data-abonar-farma], [data-pagar-fijo], [data-del-fijo] { display: none !important; }
       body { background: #ffffff !important; padding-bottom: 0 !important; }
       .print-header { display: block !important; }
       .mod-panel { display: block !important; }
@@ -210,18 +210,34 @@
           </form>
         </div>
 
-        <div class="bg-white p-5 rounded-2xl border border-amber-200 shadow-sm flex flex-col">
-          <h2 class="text-sm font-bold text-amber-800 mb-3"><i class="fa-solid fa-handshake mr-1"></i> Mercadería Fiada (OSMOTEC)</h2>
-          <form id="formFiado" class="space-y-2 mb-3 pb-3 border-b border-slate-100">
-            <div class="grid grid-cols-2 gap-2">
-              <input id="fiFecha" type="date" required class="px-2.5 py-2 rounded-lg border border-slate-300 text-xs" />
-              <input id="fiMonto" type="number" step="0.01" min="0.01" required placeholder="Monto Q" class="px-2.5 py-2 rounded-lg border border-slate-300 text-xs" />
-            </div>
-            <input id="fiProveedor" type="text" required placeholder="Proveedor" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs" />
-            <input id="fiDetalle" type="text" required placeholder="Artículo / Factura" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs" />
-            <button type="submit" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-2 rounded-lg text-xs">Agregar Deuda Fiada</button>
-          </form>
-          <div id="listaFiados" class="divide-y divide-slate-100 text-xs overflow-y-auto max-h-56"></div>
+        <div class="space-y-4">
+          <div class="bg-white p-5 rounded-2xl border border-amber-200 shadow-sm flex flex-col">
+            <h2 class="text-sm font-bold text-amber-800 mb-3"><i class="fa-solid fa-handshake mr-1"></i> Mercadería Fiada (OSMOTEC)</h2>
+            <form id="formFiado" class="space-y-2 mb-3 pb-3 border-b border-slate-100">
+              <div class="grid grid-cols-2 gap-2">
+                <input id="fiFecha" type="date" required class="px-2.5 py-2 rounded-lg border border-slate-300 text-xs" />
+                <input id="fiMonto" type="number" step="0.01" min="0.01" required placeholder="Monto Q" class="px-2.5 py-2 rounded-lg border border-slate-300 text-xs" />
+              </div>
+              <input id="fiProveedor" type="text" required placeholder="Proveedor" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs" />
+              <input id="fiDetalle" type="text" required placeholder="Artículo / Factura" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs" />
+              <button type="submit" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-2 rounded-lg text-xs">Agregar Deuda Fiada</button>
+            </form>
+            <div id="listaFiados" class="divide-y divide-slate-100 text-xs overflow-y-auto max-h-40"></div>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl border border-violet-200 shadow-sm flex flex-col">
+            <h2 class="text-sm font-bold text-violet-800 mb-1"><i class="fa-solid fa-calendar-check mr-1"></i> Pagos Fijos (OSMOTEC)</h2>
+            <p class="text-[11px] text-slate-500 mb-3">Agenda renta, internet o luz. Al pagar descuenta <strong>Banrural</strong> y guarda boleta.</p>
+            <form id="formFijoOsmo" class="space-y-2 mb-3 pb-3 border-b border-slate-100">
+              <input id="fjoConcepto" type="text" required placeholder="Ej. Renta local, Internet, Luz ENERGUATE" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs" />
+              <div class="grid grid-cols-2 gap-2">
+                <input id="fjoMonto" type="number" step="0.01" min="0.01" required placeholder="Monto Q" class="px-2.5 py-2 rounded-lg border border-slate-300 text-xs" />
+                <input id="fjoDia" type="number" min="1" max="31" required placeholder="Día (1-31)" class="px-2.5 py-2 rounded-lg border border-slate-300 text-xs" />
+              </div>
+              <button type="submit" class="w-full bg-violet-700 hover:bg-violet-800 text-white font-bold py-2 rounded-lg text-xs">Agendar Pago Fijo</button>
+            </form>
+            <div id="listaFijosOsmo" class="divide-y divide-slate-100 text-xs overflow-y-auto max-h-44"></div>
+          </div>
         </div>
       </div>
 
@@ -370,18 +386,34 @@
           </form>
         </div>
 
-        <div class="bg-white p-5 rounded-2xl border border-amber-200 shadow-sm flex flex-col">
-          <h2 class="text-sm font-bold text-amber-800 mb-3"><i class="fa-solid fa-handshake mr-1"></i> Mercadería Fiada (Farmahorro)</h2>
-          <form id="formFiadoFarma" class="space-y-2 mb-3 pb-3 border-b border-slate-100">
-            <div class="grid grid-cols-2 gap-2">
-              <input id="fifFecha" type="date" required class="px-2.5 py-2 rounded-lg border border-slate-300 text-xs" />
-              <input id="fifMonto" type="number" step="0.01" min="0.01" required placeholder="Monto Q" class="px-2.5 py-2 rounded-lg border border-slate-300 text-xs" />
-            </div>
-            <input id="fifProveedor" type="text" required placeholder="Droguería / Proveedor (ej. Lancasco)" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs" />
-            <input id="fifDetalle" type="text" required placeholder="Factura / Pedido" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs" />
-            <button type="submit" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-2 rounded-lg text-xs">Agregar Deuda Fiada</button>
-          </form>
-          <div id="listaFiadosFarma" class="divide-y divide-slate-100 text-xs overflow-y-auto max-h-56"></div>
+        <div class="space-y-4">
+          <div class="bg-white p-5 rounded-2xl border border-amber-200 shadow-sm flex flex-col">
+            <h2 class="text-sm font-bold text-amber-800 mb-3"><i class="fa-solid fa-handshake mr-1"></i> Mercadería Fiada (Farmahorro)</h2>
+            <form id="formFiadoFarma" class="space-y-2 mb-3 pb-3 border-b border-slate-100">
+              <div class="grid grid-cols-2 gap-2">
+                <input id="fifFecha" type="date" required class="px-2.5 py-2 rounded-lg border border-slate-300 text-xs" />
+                <input id="fifMonto" type="number" step="0.01" min="0.01" required placeholder="Monto Q" class="px-2.5 py-2 rounded-lg border border-slate-300 text-xs" />
+              </div>
+              <input id="fifProveedor" type="text" required placeholder="Droguería / Proveedor (ej. Lancasco)" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs" />
+              <input id="fifDetalle" type="text" required placeholder="Factura / Pedido" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs" />
+              <button type="submit" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-2 rounded-lg text-xs">Agregar Deuda Fiada</button>
+            </form>
+            <div id="listaFiadosFarma" class="divide-y divide-slate-100 text-xs overflow-y-auto max-h-40"></div>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl border border-violet-200 shadow-sm flex flex-col">
+            <h2 class="text-sm font-bold text-violet-800 mb-1"><i class="fa-solid fa-calendar-check mr-1"></i> Pagos Fijos (Farmahorro)</h2>
+            <p class="text-[11px] text-slate-500 mb-3">Agenda renta, internet o luz. Al pagar descuenta <strong>BAC</strong> y guarda boleta.</p>
+            <form id="formFijoFarma" class="space-y-2 mb-3 pb-3 border-b border-slate-100">
+              <input id="fjfConcepto" type="text" required placeholder="Ej. Renta farmacia, Internet, Luz ENERGUATE" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs" />
+              <div class="grid grid-cols-2 gap-2">
+                <input id="fjfMonto" type="number" step="0.01" min="0.01" required placeholder="Monto Q" class="px-2.5 py-2 rounded-lg border border-slate-300 text-xs" />
+                <input id="fjfDia" type="number" min="1" max="31" required placeholder="Día (1-31)" class="px-2.5 py-2 rounded-lg border border-slate-300 text-xs" />
+              </div>
+              <button type="submit" class="w-full bg-violet-700 hover:bg-violet-800 text-white font-bold py-2 rounded-lg text-xs">Agendar Pago Fijo</button>
+            </form>
+            <div id="listaFijosFarma" class="divide-y divide-slate-100 text-xs overflow-y-auto max-h-44"></div>
+          </div>
         </div>
       </div>
 
@@ -596,6 +628,37 @@
     </div>
   </div>
 
+  <!-- MODAL PAGAR GASTO FIJO -->
+  <div id="modalPagarFijo" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl p-5 w-full max-w-sm shadow-xl">
+      <h3 class="font-bold text-base mb-1">Registrar Pago Fijo</h3>
+      <p id="fijoInfo" class="text-xs text-slate-500 mb-4"></p>
+      <form id="formPagarFijo" class="space-y-3">
+        <input type="hidden" id="fijoId" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Fecha de pago</label>
+          <input id="fijoFecha" type="date" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Monto a descontar (Q)</label>
+          <input id="fijoMonto" type="number" step="0.01" min="0.01" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Cuenta de cargo</label>
+          <select id="fijoCuenta" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Número de boleta / transferencia</label>
+          <input id="fijoBoleta" type="text" placeholder="Ej. Bol. 884120 o Transf. #441" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="button" id="cancelarFijo" class="flex-1 py-2 rounded-lg border border-slate-300 text-sm font-semibold">Cancelar</button>
+          <button type="submit" class="flex-1 py-2 rounded-lg bg-violet-700 text-white text-sm font-bold">Confirmar Pago</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
@@ -660,7 +723,7 @@
       return new Date(d.getTime() - off).toISOString().split("T")[0];
     };
 
-    ["oFecha", "oiFecha", "odFecha", "osFecha", "fiFecha", "fFecha", "fiFFecha", "fdFecha", "fsFecha", "fifFecha", "abonoFecha", "abonoFarmaFecha"].forEach(id => {
+    ["oFecha", "oiFecha", "odFecha", "osFecha", "fiFecha", "fFecha", "fiFFecha", "fdFecha", "fsFecha", "fifFecha", "abonoFecha", "abonoFarmaFecha", "fijoFecha"].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.value = hoyISO();
     });
@@ -721,6 +784,7 @@
 
     let fiadosData = [];
     let fiadosFarmaData = [];
+    let gastosFijosData = [];
     let ultimosMovimientos = [];
 
     function obtenerMovimientosFiltrados() {
@@ -801,6 +865,12 @@
         renderFiadosFarma();
         actualizarTotalesFiados();
       });
+
+      onSnapshot(collection(db, "gastos_fijos"), (snap) => {
+        gastosFijosData = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderGastosFijos("osmotec", "listaFijosOsmo");
+        renderGastosFijos("farmahorro", "listaFijosFarma");
+      });
     }
 
     function actualizarTotalesFiados() {
@@ -811,6 +881,73 @@
       document.getElementById("fFiadoTotal").textContent = Q(totalF);
       document.getElementById("rFFiado").textContent = Q(totalF);
       document.getElementById("rFiadoTotalGlobal").textContent = Q(totalO + totalF);
+    }
+
+    function renderGastosFijos(negocio, contId) {
+      const cont = document.getElementById(contId);
+      cont.innerHTML = "";
+      const mesActual = hoyISO().slice(0, 7);
+      const diaHoy = new Date().getDate();
+      const lista = gastosFijosData
+        .filter(g => g.negocio === negocio)
+        .sort((a, b) => Number(a.dia || 1) - Number(b.dia || 1));
+
+      if (lista.length === 0) {
+        cont.innerHTML = `<p class="p-3 text-center text-slate-400">Sin pagos fijos agendados.</p>`;
+        return;
+      }
+
+      lista.forEach(g => {
+        const pagado = g.ultimoMesPagado === mesActual;
+        const badge = pagado
+          ? `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 font-bold text-[10px]">Pagado</span>`
+          : diaHoy > Number(g.dia || 1)
+          ? `<span class="px-1.5 py-0.5 rounded bg-red-100 text-red-700 font-bold text-[10px]">Vencido</span>`
+          : `<span class="px-1.5 py-0.5 rounded bg-violet-100 text-violet-700 font-bold text-[10px]">Día ${g.dia}</span>`;
+
+        const div = document.createElement("div");
+        div.className = "py-2.5 flex items-center justify-between gap-2";
+        div.innerHTML = `
+          <div class="min-w-0">
+            <p class="font-bold text-slate-800 truncate">${g.concepto}</p>
+            <div class="flex items-center gap-1.5 mt-0.5">${badge} <span class="text-[11px] text-slate-500">${Q(g.monto)}</span></div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            ${pagado ? "" : `<button data-pagar-fijo="${g.id}" class="bg-violet-700 hover:bg-violet-800 text-white px-2.5 py-1 rounded text-[11px] font-bold">Pagar</button>`}
+            <button data-del-fijo="${g.id}" class="text-slate-400 hover:text-red-600 px-1" title="Eliminar"><i class="fa-solid fa-trash"></i></button>
+          </div>
+        `;
+        cont.appendChild(div);
+      });
+
+      cont.querySelectorAll("[data-pagar-fijo]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const item = gastosFijosData.find(x => x.id === btn.dataset.pagarFijo);
+          if (!item) return;
+          document.getElementById("fijoId").value = item.id;
+          document.getElementById("fijoInfo").textContent = `${item.concepto} • ${item.negocio.toUpperCase()} (Día ${item.dia})`;
+          document.getElementById("fijoMonto").value = item.monto;
+          document.getElementById("fijoFecha").value = hoyISO();
+          document.getElementById("fijoBoleta").value = "";
+          const sel = document.getElementById("fijoCuenta");
+          sel.innerHTML = item.negocio === "osmotec"
+            ? `<option value="banrural" selected>Descontar de Banco Banrural</option><option value="caja">Sale de Caja OSMOTEC (Vueltos)</option>`
+            : `<option value="bac" selected>Descontar de Banco BAC</option><option value="caja">Sale de Caja Farmahorro (Vueltos)</option>`;
+          document.getElementById("modalPagarFijo").classList.remove("hidden");
+        });
+      });
+
+      cont.querySelectorAll("[data-del-fijo]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          if (confirm("¿Eliminar este pago fijo de la agenda?")) {
+            try {
+              await deleteDoc(doc(db, "gastos_fijos", btn.dataset.delFijo));
+            } catch (err) {
+              alert("No se pudo eliminar: " + err.message);
+            }
+          }
+        });
+      });
     }
 
     function imprimirReporte() {
@@ -1003,6 +1140,59 @@
         });
       });
     }
+
+    // Gastos Fijos handlers
+    async function agregarGastoFijo(negocio, conceptoId, montoId, diaId, formEl) {
+      const concepto = document.getElementById(conceptoId).value.trim();
+      const monto = parseFloat(document.getElementById(montoId).value) || 0;
+      const dia = Math.min(31, Math.max(1, parseInt(document.getElementById(diaId).value, 10) || 1));
+      if (!concepto || monto <= 0) return;
+      try {
+        const batch = writeBatch(db);
+        const ref = doc(collection(db, "gastos_fijos"));
+        batch.set(ref, { negocio, concepto, monto, dia, ultimoMesPagado: "" });
+        await batch.commit();
+        formEl.reset();
+      } catch (err) {
+        alert("Error al agendar pago fijo: " + err.message);
+      }
+    }
+
+    document.getElementById("formFijoOsmo").addEventListener("submit", (e) => {
+      e.preventDefault();
+      agregarGastoFijo("osmotec", "fjoConcepto", "fjoMonto", "fjoDia", e.target);
+    });
+    document.getElementById("formFijoFarma").addEventListener("submit", (e) => {
+      e.preventDefault();
+      agregarGastoFijo("farmahorro", "fjfConcepto", "fjfMonto", "fjfDia", e.target);
+    });
+
+    document.getElementById("cancelarFijo").addEventListener("click", () => document.getElementById("modalPagarFijo").classList.add("hidden"));
+    document.getElementById("formPagarFijo").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = document.getElementById("fijoId").value;
+      const item = gastosFijosData.find(x => x.id === id);
+      if (!item) return;
+      const fecha = document.getElementById("fijoFecha").value;
+      const monto = parseFloat(document.getElementById("fijoMonto").value) || 0;
+      const cuenta = document.getElementById("fijoCuenta").value;
+      const boleta = document.getElementById("fijoBoleta").value.trim();
+      const mesPagado = (fecha || hoyISO()).slice(0, 7);
+      const nota = boleta ? `Pago fijo: ${item.concepto} • Boleta/Ref: ${boleta}` : `Pago fijo: ${item.concepto}`;
+
+      try {
+        const batch = writeBatch(db);
+        batch.update(doc(db, "gastos_fijos", id), { ultimoMesPagado: mesPagado });
+        batch.set(doc(collection(db, "movimientos")), {
+          fecha, negocio: item.negocio, cuenta, categoria: "gasto",
+          monto: -monto, montoSat: 0, nota
+        });
+        await batch.commit();
+        document.getElementById("modalPagarFijo").classList.add("hidden");
+      } catch (err) {
+        alert("Error al registrar pago fijo: " + err.message);
+      }
+    });
 
     // OSMOTEC handlers
     document.getElementById("formOsmoInicial").addEventListener("submit", async (e) => {
