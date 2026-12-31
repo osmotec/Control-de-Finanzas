@@ -777,7 +777,6 @@
     document.querySelectorAll(".rango-btn").forEach(btn => {
       btn.addEventListener("click", () => aplicarRangoReporte(btn.dataset.rango));
     });
-    aplicarRangoReporte("mes");
 
     async function guardarLoteMovimientos(movimientos) {
       const batch = writeBatch(db);
@@ -1534,6 +1533,7 @@
       }
     });
 
+    aplicarRangoReporte("mes");
     iniciarListeners();
   </script>
 </body>
