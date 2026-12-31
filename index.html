@@ -125,39 +125,57 @@
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-          <h2 class="text-sm font-bold text-blue-700 mb-3"><i class="fa-solid fa-cash-register mr-1"></i> Venta / Cierre OSMOTEC</h2>
-          <form id="formOsmoVenta" class="space-y-3">
-            <div class="grid grid-cols-2 gap-2">
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Fecha</label>
-                <input id="oFecha" type="date" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-5">
+          <div>
+            <h2 class="text-sm font-bold text-blue-700 mb-3"><i class="fa-solid fa-cash-register mr-1"></i> Venta / Cierre OSMOTEC</h2>
+            <form id="formOsmoVenta" class="space-y-3">
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Fecha</label>
+                  <input id="oFecha" type="date" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Efectivo Caja</label>
+                  <input id="oEfectivo" type="number" step="0.01" min="0" value="0" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+                </div>
               </div>
               <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Efectivo Caja</label>
-                <input id="oEfectivo" type="number" step="0.01" min="0" value="0" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Transferencia / Depósito Banrural</label>
+                <input id="oBanrural" type="number" step="0.01" min="0" value="0" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
               </div>
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Transferencia / Depósito Banrural</label>
-              <input id="oBanrural" type="number" step="0.01" min="0" value="0" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
-            </div>
-            <div class="p-3 bg-indigo-50 rounded-xl border border-indigo-200 space-y-2">
-              <label class="block text-xs font-bold text-indigo-800">Monto a declarar en SAT (Opcional)</label>
-              <input id="oSat" type="number" step="0.01" min="0" value="0" class="w-full px-3 py-2 rounded-lg border border-indigo-300 text-sm bg-white" />
-              <div class="flex items-center justify-between gap-2">
-                <label class="text-[11px] font-semibold text-indigo-900">Pagar 5% SAT con:</label>
-                <select id="oSatCuenta" class="px-2 py-1 rounded-lg border border-indigo-300 text-xs bg-white font-semibold">
+              <div class="p-3 bg-indigo-50 rounded-xl border border-indigo-200 space-y-2">
+                <label class="block text-xs font-bold text-indigo-800">Monto a declarar en SAT (Opcional)</label>
+                <input id="oSat" type="number" step="0.01" min="0" value="0" class="w-full px-3 py-2 rounded-lg border border-indigo-300 text-sm bg-white" />
+                <div class="flex items-center justify-between gap-2">
+                  <label class="text-[11px] font-semibold text-indigo-900">Pagar 5% SAT con:</label>
+                  <select id="oSatCuenta" class="px-2 py-1 rounded-lg border border-indigo-300 text-xs bg-white font-semibold">
+                    <option value="caja">Efectivo Caja</option>
+                    <option value="banrural">Transferencia / Banrural</option>
+                  </select>
+                </div>
+                <p class="text-[11px] text-indigo-700">Se descontará 5% SAT: <strong id="oPreviewSat">Q 0.00</strong></p>
+              </div>
+              <input id="oNota" type="text" placeholder="Nota (ej. Reparaciones, copias)" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+              <p id="oEstadoMsg" class="text-xs font-semibold hidden"></p>
+              <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-xl text-sm">Guardar Venta</button>
+            </form>
+          </div>
+
+          <div class="pt-4 border-t border-slate-100">
+            <h3 class="text-xs font-bold text-slate-700 mb-2"><i class="fa-solid fa-seedling mr-1 text-blue-600"></i> Saldo Inicial OSMOTEC (Sin SAT)</h3>
+            <form id="formOsmoInicial" class="space-y-2">
+              <div class="grid grid-cols-2 gap-2">
+                <input id="oiFecha" type="date" required class="px-2.5 py-2 rounded-lg border border-slate-300 text-xs" />
+                <select id="oiCuenta" class="px-2.5 py-2 rounded-lg border border-slate-300 text-xs">
+                  <option value="banrural">Banco Banrural</option>
                   <option value="caja">Efectivo Caja</option>
-                  <option value="banrural">Transferencia / Banrural</option>
                 </select>
               </div>
-              <p class="text-[11px] text-indigo-700">Se descontará 5% SAT: <strong id="oPreviewSat">Q 0.00</strong></p>
-            </div>
-            <input id="oNota" type="text" placeholder="Nota (ej. Reparaciones, copias)" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
-            <p id="oEstadoMsg" class="text-xs font-semibold hidden"></p>
-            <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-xl text-sm">Guardar Venta</button>
-          </form>
+              <input id="oiMonto" type="number" step="0.01" min="0.01" required placeholder="Monto inicial Q" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs" />
+              <input id="oiNota" type="text" placeholder="Nota (ej. Saldo inicial Banrural 2027)" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs" />
+              <button type="submit" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-bold py-2 rounded-lg text-xs">Registrar Saldo Inicial</button>
+            </form>
+          </div>
         </div>
 
         <div class="bg-white p-5 rounded-2xl border border-cyan-200 shadow-sm">
@@ -256,45 +274,63 @@
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-          <h2 class="text-sm font-bold text-emerald-700 mb-3"><i class="fa-solid fa-cash-register mr-1"></i> Venta / Cierre Farmahorro</h2>
-          <form id="formFarmaVenta" class="space-y-3">
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Fecha</label>
-                <input id="fFecha" type="date" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-5">
+          <div>
+            <h2 class="text-sm font-bold text-emerald-700 mb-3"><i class="fa-solid fa-cash-register mr-1"></i> Venta / Cierre Farmahorro</h2>
+            <form id="formFarmaVenta" class="space-y-3">
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Fecha</label>
+                  <input id="fFecha" type="date" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Total Cierre del Día (Q)</label>
+                  <input id="fCierreTotal" type="number" step="0.01" min="0" value="0" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+                </div>
               </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Total Cierre del Día (Q)</label>
-                <input id="fCierreTotal" type="number" step="0.01" min="0" value="0" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+              <div class="p-3 bg-emerald-50 rounded-xl border border-emerald-200 space-y-2">
+                <label class="block text-xs font-bold text-emerald-800">De ese cierre, ¿cuánto fue POS BAC? (Se resta de caja y descuenta 3%)</label>
+                <input id="fPos" type="number" step="0.01" min="0" value="0" class="w-full px-3 py-2 rounded-lg border border-emerald-300 text-sm bg-white" />
+                <div class="grid grid-cols-3 gap-2 text-xs text-emerald-950 pt-1">
+                  <div>Caja vueltos: <strong id="fPreviewCaja">Q 0.00</strong></div>
+                  <div>Comisión 3%: <strong id="fPreviewComision" class="text-rose-700">Q 0.00</strong></div>
+                  <div>Cae a BAC: <strong id="fPreviewNeto" class="text-emerald-700">Q 0.00</strong></div>
+                </div>
+                <p id="fPosError" class="text-[11px] font-semibold text-red-600 hidden">POS BAC supera el Total de Cierre del día.</p>
               </div>
-            </div>
-            <div class="p-3 bg-emerald-50 rounded-xl border border-emerald-200 space-y-2">
-              <label class="block text-xs font-bold text-emerald-800">De ese cierre, ¿cuánto fue POS BAC? (Se resta de caja y descuenta 3%)</label>
-              <input id="fPos" type="number" step="0.01" min="0" value="0" class="w-full px-3 py-2 rounded-lg border border-emerald-300 text-sm bg-white" />
-              <div class="grid grid-cols-3 gap-2 text-xs text-emerald-950 pt-1">
-                <div>Caja vueltos: <strong id="fPreviewCaja">Q 0.00</strong></div>
-                <div>Comisión 3%: <strong id="fPreviewComision" class="text-rose-700">Q 0.00</strong></div>
-                <div>Cae a BAC: <strong id="fPreviewNeto" class="text-emerald-700">Q 0.00</strong></div>
+              <div class="p-3 bg-indigo-50 rounded-xl border border-indigo-200 space-y-2">
+                <label class="block text-xs font-bold text-indigo-800">Monto a declarar en SAT (Opcional)</label>
+                <input id="fSat" type="number" step="0.01" min="0" value="0" class="w-full px-3 py-2 rounded-lg border border-indigo-300 text-sm bg-white" />
+                <div class="flex items-center justify-between gap-2">
+                  <label class="text-[11px] font-semibold text-indigo-900">Pagar 5% SAT con:</label>
+                  <select id="fSatCuenta" class="px-2 py-1 rounded-lg border border-indigo-300 text-xs bg-white font-semibold">
+                    <option value="caja">Efectivo Caja</option>
+                    <option value="bac">Transferencia / BAC</option>
+                  </select>
+                </div>
+                <p class="text-[11px] text-indigo-700">Se descontará 5% SAT: <strong id="fPreviewSat">Q 0.00</strong></p>
               </div>
-              <p id="fPosError" class="text-[11px] font-semibold text-red-600 hidden">POS BAC supera el Total de Cierre del día.</p>
-            </div>
-            <div class="p-3 bg-indigo-50 rounded-xl border border-indigo-200 space-y-2">
-              <label class="block text-xs font-bold text-indigo-800">Monto a declarar en SAT (Opcional)</label>
-              <input id="fSat" type="number" step="0.01" min="0" value="0" class="w-full px-3 py-2 rounded-lg border border-indigo-300 text-sm bg-white" />
-              <div class="flex items-center justify-between gap-2">
-                <label class="text-[11px] font-semibold text-indigo-900">Pagar 5% SAT con:</label>
-                <select id="fSatCuenta" class="px-2 py-1 rounded-lg border border-indigo-300 text-xs bg-white font-semibold">
+              <input id="fNota" type="text" placeholder="Nota (ej. Cierre del día)" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+              <p id="fEstadoMsg" class="text-xs font-semibold hidden"></p>
+              <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-sm">Guardar Cierre</button>
+            </form>
+          </div>
+
+          <div class="pt-4 border-t border-slate-100">
+            <h3 class="text-xs font-bold text-slate-700 mb-2"><i class="fa-solid fa-seedling mr-1 text-emerald-600"></i> Saldo Inicial Farmahorro (Sin 3% ni SAT)</h3>
+            <form id="formFarmaInicial" class="space-y-2">
+              <div class="grid grid-cols-2 gap-2">
+                <input id="fiFFecha" type="date" required class="px-2.5 py-2 rounded-lg border border-slate-300 text-xs" />
+                <select id="fiFCuenta" class="px-2.5 py-2 rounded-lg border border-slate-300 text-xs">
+                  <option value="bac">Banco BAC</option>
                   <option value="caja">Efectivo Caja</option>
-                  <option value="bac">Transferencia / BAC</option>
                 </select>
               </div>
-              <p class="text-[11px] text-indigo-700">Se descontará 5% SAT: <strong id="fPreviewSat">Q 0.00</strong></p>
-            </div>
-            <input id="fNota" type="text" placeholder="Nota (ej. Cierre del día)" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
-            <p id="fEstadoMsg" class="text-xs font-semibold hidden"></p>
-            <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-sm">Guardar Cierre</button>
-          </form>
+              <input id="fiFMonto" type="number" step="0.01" min="0.01" required placeholder="Monto inicial Q" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs" />
+              <input id="fiFNota" type="text" placeholder="Nota (ej. Saldo inicial BAC 2027)" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs" />
+              <button type="submit" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-bold py-2 rounded-lg text-xs">Registrar Saldo Inicial</button>
+            </form>
+          </div>
         </div>
 
         <div class="bg-white p-5 rounded-2xl border border-teal-200 shadow-sm">
@@ -453,6 +489,7 @@
             </select>
             <select id="filtroCategoria" class="px-2.5 py-2 rounded-lg border border-slate-300 text-xs font-semibold">
               <option value="todas">Todos los tipos</option>
+              <option value="saldo_inicial">Saldo Inicial</option>
               <option value="venta">Ventas / Cierres</option>
               <option value="deposito">Depósitos</option>
               <option value="gasto">Gastos</option>
@@ -521,12 +558,10 @@
       collection, onSnapshot, query, orderBy, deleteDoc, doc, writeBatch
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    // Registro de Service Worker (sw.js en la misma carpeta)
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
       navigator.serviceWorker.register("./sw.js").catch(() => {});
     }
 
-    // Prompt de instalación PWA
     let deferredPrompt = null;
     const btnInstalar = document.getElementById("btnInstalarPwa");
     window.addEventListener("beforeinstallprompt", (e) => {
@@ -542,7 +577,6 @@
       btnInstalar.classList.add("hidden");
     });
 
-    // Estado de red
     const netStatus = document.getElementById("netStatus");
     function actualizarRed() {
       if (navigator.onLine) {
@@ -580,7 +614,7 @@
       return new Date(d.getTime() - off).toISOString().split("T")[0];
     };
 
-    ["oFecha", "odFecha", "osFecha", "fiFecha", "fFecha", "fdFecha", "fsFecha", "abonoFecha"].forEach(id => {
+    ["oFecha", "oiFecha", "odFecha", "osFecha", "fiFecha", "fFecha", "fiFFecha", "fdFecha", "fsFecha", "abonoFecha"].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.value = hoyISO();
     });
@@ -758,7 +792,9 @@
           if (esAnio) satAnual += sat;
         }
 
-        const etiqueta = m.categoria === "deposito"
+        const etiqueta = m.categoria === "saldo_inicial"
+          ? `<span class="px-2 py-0.5 rounded bg-slate-200 text-slate-800 font-bold">SALDO INICIAL</span>`
+          : m.categoria === "deposito"
           ? `<span class="px-2 py-0.5 rounded bg-cyan-100 text-cyan-800 font-bold">DEPÓSITO</span>`
           : m.categoria === "comision_bac"
           ? `<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-700 font-bold">COMISIÓN 3%</span>`
@@ -878,6 +914,23 @@
     }
 
     // OSMOTEC handlers
+    document.getElementById("formOsmoInicial").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fecha = document.getElementById("oiFecha").value;
+      const cuenta = document.getElementById("oiCuenta").value;
+      const monto = parseFloat(document.getElementById("oiMonto").value) || 0;
+      const nota = document.getElementById("oiNota").value || `Saldo inicial ${cuenta === "banrural" ? "Banrural" : "Caja"} 2027`;
+      try {
+        await guardarLoteMovimientos([
+          { fecha, negocio: "osmotec", cuenta, categoria: "saldo_inicial", monto, montoSat: 0, nota }
+        ]);
+        e.target.reset();
+        document.getElementById("oiFecha").value = hoyISO();
+      } catch (err) {
+        alert("Error al guardar saldo inicial OSMOTEC: " + err.message);
+      }
+    });
+
     document.getElementById("formOsmoVenta").addEventListener("submit", async (e) => {
       e.preventDefault();
       const fecha = document.getElementById("oFecha").value;
@@ -989,6 +1042,23 @@
     });
 
     // Farmahorro handlers
+    document.getElementById("formFarmaInicial").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fecha = document.getElementById("fiFFecha").value;
+      const cuenta = document.getElementById("fiFCuenta").value;
+      const monto = parseFloat(document.getElementById("fiFMonto").value) || 0;
+      const nota = document.getElementById("fiFNota").value || `Saldo inicial ${cuenta === "bac" ? "BAC" : "Caja"} 2027`;
+      try {
+        await guardarLoteMovimientos([
+          { fecha, negocio: "farmahorro", cuenta, categoria: "saldo_inicial", monto, montoSat: 0, nota }
+        ]);
+        e.target.reset();
+        document.getElementById("fiFFecha").value = hoyISO();
+      } catch (err) {
+        alert("Error al guardar saldo inicial Farmahorro: " + err.message);
+      }
+    });
+
     document.getElementById("formFarmaVenta").addEventListener("submit", async (e) => {
       e.preventDefault();
       const fecha = document.getElementById("fFecha").value;
