@@ -42,7 +42,7 @@
 <body class="text-slate-800 pt-24 md:pt-0 pb-36 md:pb-12">
 
   <!-- APP PRINCIPAL (ACCESO DIRECTO) -->
-  <div id="appScreen" class="max-w-6xl mx-auto px-3 sm:px-5 pt-2 md:pt-6">
+  <div id="appScreen" class="max-w-6xl mx-auto px-3 sm:px-5 pt-2 md:pt-4">
     <!-- Encabezado ejecutivo para impresión / PDF -->
     <div class="print-header border-b-2 border-slate-900 pb-3 mb-4">
       <div class="flex items-start justify-between">
@@ -57,52 +57,55 @@
       </div>
     </div>
 
-    <!-- ENCABEZADO ANCLADO (NO SE MUEVE AL HACER SCROLL) -->
-    <header class="fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-3 py-2.5 md:sticky md:top-3 md:left-auto md:right-auto md:rounded-2xl md:border md:p-4 md:mb-4 shadow-sm no-print">
-      <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
-        <div class="flex items-center gap-3 min-w-0">
-          <img src="./icon-192.png" alt="Finanzas 2027" class="w-10 h-10 rounded-xl shrink-0 shadow-sm" />
-          <div class="min-w-0">
-            <div class="flex items-center gap-2 flex-wrap">
-              <h1 class="text-base sm:text-lg font-extrabold leading-tight text-slate-900 truncate">Control Financiero 2027</h1>
-              <span id="netStatus" class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 shrink-0">
-                <i class="fa-solid fa-circle text-[7px]"></i> En línea
-              </span>
+    <!-- BLOQUE SUPERIOR ANCLADO EN PC (ENCABEZADO + ACCIONES + MÓDULOS) -->
+    <div class="md:sticky md:top-0 md:z-50 md:bg-[#eef2f6]/95 md:backdrop-blur md:pt-2 md:pb-3 md:mb-3 no-print">
+      <!-- ENCABEZADO ANCLADO -->
+      <header class="fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-3 py-2.5 md:static md:rounded-2xl md:border md:p-3.5 md:mb-2.5 shadow-sm">
+        <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <img src="./icon-192.png" alt="Finanzas 2027" class="w-10 h-10 rounded-xl shrink-0 shadow-sm" />
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <h1 class="text-base sm:text-lg font-extrabold leading-tight text-slate-900 truncate">Control Financiero 2027</h1>
+                <span id="netStatus" class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 shrink-0">
+                  <i class="fa-solid fa-circle text-[7px]"></i> En línea
+                </span>
+              </div>
+              <p class="text-[11px] sm:text-xs text-slate-500 truncate">Los Amates, Izabal • Pequeño Contribuyente • <span class="font-mono">finanzas-23a12</span></p>
             </div>
-            <p class="text-[11px] sm:text-xs text-slate-500 truncate">Los Amates, Izabal • Pequeño Contribuyente • <span class="font-mono">finanzas-23a12</span></p>
           </div>
+          <button id="btnInstalarPwa" class="hidden bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition shrink-0">
+            <i class="fa-solid fa-download mr-1.5"></i> Instalar App
+          </button>
         </div>
-        <button id="btnInstalarPwa" class="hidden bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition shrink-0">
-          <i class="fa-solid fa-download mr-1.5"></i> Instalar App
+      </header>
+
+      <!-- BARRA ANCLADA DE ACCIONES (IMPRIMIR / CSV) -->
+      <div class="fixed bottom-16 left-0 right-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200 px-3 py-2 flex items-center gap-2 md:static md:rounded-2xl md:border md:shadow-sm md:mb-2.5">
+        <button id="btnImprimirHeader" class="flex-1 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition flex items-center justify-center">
+          <i class="fa-solid fa-print mr-1.5"></i> Imprimir / PDF
+        </button>
+        <button id="btnExportarCsvHeader" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition flex items-center justify-center">
+          <i class="fa-solid fa-file-excel mr-1.5"></i> Exportar CSV
         </button>
       </div>
-    </header>
 
-    <!-- BARRA ANCLADA DE ACCIONES (IMPRIMIR / CSV) -->
-    <div class="fixed bottom-16 left-0 right-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200 px-3 py-2 flex items-center gap-2 md:sticky md:top-[96px] md:bottom-auto md:rounded-2xl md:border md:shadow-sm md:mb-4 no-print">
-      <button id="btnImprimirHeader" class="flex-1 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition flex items-center justify-center">
-        <i class="fa-solid fa-print mr-1.5"></i> Imprimir / PDF
-      </button>
-      <button id="btnExportarCsvHeader" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition flex items-center justify-center">
-        <i class="fa-solid fa-file-excel mr-1.5"></i> Exportar CSV
-      </button>
+      <!-- NAVEGACIÓN DE MÓDULOS (ANCLADA ARRIBA EN PC, ABAJO EN MÓVIL) -->
+      <nav class="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 px-3 py-2 grid grid-cols-3 gap-2 md:static md:bg-transparent md:border-0 md:p-0">
+        <button data-mod="osmotec" class="mod-btn mod-active py-2.5 md:py-2.5 px-2 sm:px-3 rounded-xl font-bold text-[11px] sm:text-sm border transition flex items-center justify-center gap-1.5 sm:gap-2">
+          <i class="fa-solid fa-screwdriver-wrench"></i>
+          <span>1. OSMOTEC</span>
+        </button>
+        <button data-mod="farmahorro" class="mod-btn py-2.5 md:py-2.5 px-2 sm:px-3 rounded-xl font-bold text-[11px] sm:text-sm border transition flex items-center justify-center gap-1.5 sm:gap-2">
+          <i class="fa-solid fa-notes-medical"></i>
+          <span>2. Farmahorro</span>
+        </button>
+        <button data-mod="resumen" class="mod-btn py-2.5 md:py-2.5 px-2 sm:px-3 rounded-xl font-bold text-[11px] sm:text-sm border transition flex items-center justify-center gap-1.5 sm:gap-2">
+          <i class="fa-solid fa-chart-pie"></i>
+          <span>3. Reportes</span>
+        </button>
+      </nav>
     </div>
-
-    <!-- NAVEGACIÓN DE MÓDULOS (TOP EN PC, ANCLADA ABAJO EN MÓVIL) -->
-    <nav class="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 px-3 py-2 grid grid-cols-3 gap-2 md:static md:bg-transparent md:border-0 md:p-0 md:mb-5 no-print">
-      <button data-mod="osmotec" class="mod-btn mod-active py-2.5 md:py-3 px-2 sm:px-3 rounded-xl font-bold text-[11px] sm:text-sm border transition flex items-center justify-center gap-1.5 sm:gap-2">
-        <i class="fa-solid fa-screwdriver-wrench"></i>
-        <span>1. OSMOTEC</span>
-      </button>
-      <button data-mod="farmahorro" class="mod-btn py-2.5 md:py-3 px-2 sm:px-3 rounded-xl font-bold text-[11px] sm:text-sm border transition flex items-center justify-center gap-1.5 sm:gap-2">
-        <i class="fa-solid fa-notes-medical"></i>
-        <span>2. Farmahorro</span>
-      </button>
-      <button data-mod="resumen" class="mod-btn py-2.5 md:py-3 px-2 sm:px-3 rounded-xl font-bold text-[11px] sm:text-sm border transition flex items-center justify-center gap-1.5 sm:gap-2">
-        <i class="fa-solid fa-chart-pie"></i>
-        <span>3. Reportes</span>
-      </button>
-    </nav>
 
     <!-- ===================================================== -->
     <!-- MÓDULO 1: OSMOTEC (BANRURAL)                          -->
