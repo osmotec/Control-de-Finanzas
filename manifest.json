@@ -1,0 +1,20 @@
+{
+  "name": "Control Financiero 2027",
+  "short_name": "Finanzas 2027",
+  "description": "Control de caja, bancos, depósitos y SAT para OSMOTEC y Farmahorro en Los Amates, Izabal.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#eef2f6",
+  "theme_color": "#0f172a",
+  "lang": "es-GT",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
