@@ -25,6 +25,8 @@
     .mod-btn[data-mod="resumen"] { border-color: #a5b4fc; color: #4338ca; background: #eef2ff; }
     .mod-btn[data-mod="resumen"].mod-active { background: #4f46e5; color: #ffffff; border-color: #4338ca; box-shadow: 0 6px 16px -4px rgba(79, 70, 229, 0.45); }
 
+    .rango-btn.rango-active { background: #4f46e5; color: #ffffff; border-color: #4338ca; }
+
     .print-header { display: none; }
     @media print {
       .no-print, [data-del], [data-abonar], [data-abonar-farma], [data-pagar-fijo], [data-del-fijo] { display: none !important; }
@@ -533,11 +535,21 @@
 
       <!-- Bitácora filtrable para auditoría y exportación -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="p-4 border-b border-slate-100 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-          <div>
-            <h3 class="text-sm font-bold text-slate-900">Bitácora Consolidada de Movimientos</h3>
-            <p class="text-[11px] text-slate-500">Filtra por negocio, cuenta o rango de fechas para auditar o exportar</p>
+        <div class="p-4 border-b border-slate-100 space-y-3">
+          <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Bitácora Consolidada de Movimientos</h3>
+              <p class="text-[11px] text-slate-500">Filtra por periodo, negocio, tipo o rango de fechas para auditar o exportar</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5 no-print">
+              <button type="button" data-rango="hoy" class="rango-btn px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50 transition">Hoy</button>
+              <button type="button" data-rango="semana" class="rango-btn px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50 transition">Semana</button>
+              <button type="button" data-rango="mes" class="rango-btn rango-active px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50 transition">Mes</button>
+              <button type="button" data-rango="anio" class="rango-btn px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50 transition">Año</button>
+              <button type="button" data-rango="todo" class="rango-btn px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50 transition">Todo</button>
+            </div>
           </div>
+
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 no-print">
             <select id="filtroNegocio" class="px-2.5 py-2 rounded-lg border border-slate-300 text-xs font-semibold">
               <option value="todos">Todos los negocios</option>
@@ -717,17 +729,55 @@
     });
 
     const Q = (n) => "Q " + Number(n || 0).toLocaleString("es-GT", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    const hoyISO = () => {
-      const d = new Date();
+    const fechaLocalISO = (d = new Date()) => {
       const off = d.getTimezoneOffset() * 60000;
       return new Date(d.getTime() - off).toISOString().split("T")[0];
     };
+    const hoyISO = () => fechaLocalISO(new Date());
 
     ["oFecha", "oiFecha", "odFecha", "osFecha", "fiFecha", "fFecha", "fiFFecha", "fdFecha", "fsFecha", "fifFecha", "abonoFecha", "abonoFarmaFecha", "fijoFecha"].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.value = hoyISO();
     });
     document.getElementById("printFecha").textContent = new Date().toLocaleString("es-GT");
+
+    function aplicarRangoReporte(rango) {
+      const ahora = new Date();
+      const hoy = hoyISO();
+      const desdeEl = document.getElementById("filtroDesde");
+      const hastaEl = document.getElementById("filtroHasta");
+
+      if (rango === "hoy") {
+        desdeEl.value = hoy;
+        hastaEl.value = hoy;
+      } else if (rango === "semana") {
+        const inicioSemana = new Date(ahora);
+        inicioSemana.setDate(ahora.getDate() - 6);
+        desdeEl.value = fechaLocalISO(inicioSemana);
+        hastaEl.value = hoy;
+      } else if (rango === "mes") {
+        const inicioMes = new Date(ahora.getFullYear(), ahora.getMonth(), 1);
+        const finMes = new Date(ahora.getFullYear(), ahora.getMonth() + 1, 0);
+        desdeEl.value = fechaLocalISO(inicioMes);
+        hastaEl.value = fechaLocalISO(finMes);
+      } else if (rango === "anio") {
+        desdeEl.value = `${ahora.getFullYear()}-01-01`;
+        hastaEl.value = `${ahora.getFullYear()}-12-31`;
+      } else {
+        desdeEl.value = "";
+        hastaEl.value = "";
+      }
+
+      document.querySelectorAll(".rango-btn").forEach(btn => {
+        btn.classList.toggle("rango-active", btn.dataset.rango === rango);
+      });
+      renderBitacoraReporte();
+    }
+
+    document.querySelectorAll(".rango-btn").forEach(btn => {
+      btn.addEventListener("click", () => aplicarRangoReporte(btn.dataset.rango));
+    });
+    aplicarRangoReporte("mes");
 
     async function guardarLoteMovimientos(movimientos) {
       const batch = writeBatch(db);
@@ -832,15 +882,20 @@
       document.getElementById("repCount").textContent = String(filtrados.length);
     }
 
-    ["filtroNegocio", "filtroCategoria", "filtroDesde", "filtroHasta"].forEach(id => {
+    ["filtroNegocio", "filtroCategoria"].forEach(id => {
       document.getElementById(id).addEventListener("change", renderBitacoraReporte);
+    });
+    ["filtroDesde", "filtroHasta"].forEach(id => {
+      document.getElementById(id).addEventListener("change", () => {
+        document.querySelectorAll(".rango-btn").forEach(btn => btn.classList.remove("rango-active"));
+        renderBitacoraReporte();
+      });
     });
 
     function iniciarListeners() {
       const hace90 = new Date();
       hace90.setDate(hace90.getDate() - 90);
-      const off = hace90.getTimezoneOffset() * 60000;
-      const corte = new Date(hace90.getTime() - off).toISOString().split("T")[0];
+      const corte = fechaLocalISO(hace90);
 
       onSnapshot(query(collection(db, "movimientos"), orderBy("fecha", "desc")), (snap) => {
         ultimosMovimientos = snap.docs
