@@ -39,7 +39,7 @@
     }
   </style>
 </head>
-<body class="text-slate-800 pb-24 md:pb-12">
+<body class="text-slate-800 pb-36 md:pb-12">
 
   <!-- APP PRINCIPAL (ACCESO DIRECTO) -->
   <div id="appScreen" class="max-w-6xl mx-auto px-3 sm:px-5 pt-4 sm:pt-6">
@@ -74,14 +74,18 @@
         <button id="btnInstalarPwa" class="hidden bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition">
           <i class="fa-solid fa-download mr-1.5"></i> Instalar App
         </button>
-        <button id="btnImprimirHeader" class="flex-1 sm:flex-initial bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition">
-          <i class="fa-solid fa-print mr-1.5"></i> Imprimir / PDF
-        </button>
-        <button id="btnExportarCsvHeader" class="flex-1 sm:flex-initial bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition">
-          <i class="fa-solid fa-file-excel mr-1.5"></i> Exportar CSV
-        </button>
       </div>
     </header>
+
+    <!-- BARRA ANCLADA DE ACCIONES (IMPRIMIR / CSV) -->
+    <div class="fixed bottom-16 left-0 right-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200 px-3 py-2 flex items-center gap-2 md:sticky md:top-3 md:bottom-auto md:rounded-2xl md:border md:shadow-sm md:mb-4 no-print">
+      <button id="btnImprimirHeader" class="flex-1 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition flex items-center justify-center">
+        <i class="fa-solid fa-print mr-1.5"></i> Imprimir / PDF
+      </button>
+      <button id="btnExportarCsvHeader" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition flex items-center justify-center">
+        <i class="fa-solid fa-file-excel mr-1.5"></i> Exportar CSV
+      </button>
+    </div>
 
     <!-- NAVEGACIÓN DE MÓDULOS (TOP EN PC, ANCLADA ABAJO EN MÓVIL) -->
     <nav class="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 px-3 py-2 grid grid-cols-3 gap-2 md:static md:bg-transparent md:border-0 md:p-0 md:mb-5 no-print">
@@ -450,7 +454,7 @@
             <i class="fa-solid fa-file-contract"></i> Reporte Ejecutivo
           </span>
           <h2 class="text-base font-extrabold text-slate-900">Resumen Consolidado &amp; Auditoría 2027</h2>
-          <p class="text-xs text-slate-500">Liquidez real, comisiones POS, retenciones SAT 5% y bitácora filtrable</p>
+          <p class="text-xs text-slate-500">Reportes por negocio (OSMOTEC y Farmahorro), liquidez real y bitácora filtrable</p>
         </div>
         <div class="flex gap-2 no-print">
           <button id="btnImprimirResumen" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl">
@@ -459,6 +463,59 @@
           <button id="btnExportarCsvResumen" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl">
             <i class="fa-solid fa-file-excel mr-1"></i> Exportar CSV
           </button>
+        </div>
+      </div>
+
+      <!-- Reportes separados por negocio (del rango activo en la bitácora) -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-white p-5 rounded-2xl border border-blue-200 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold text-blue-700"><i class="fa-solid fa-screwdriver-wrench mr-1"></i> Reporte OSMOTEC (Banrural)</h3>
+            <span class="text-[11px] font-semibold text-slate-500">Rango filtrado</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+            <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200">
+              <p class="text-[10px] font-bold text-emerald-800 uppercase">Entradas</p>
+              <p id="repOEntradas" class="font-extrabold text-emerald-700 mt-0.5">Q 0.00</p>
+            </div>
+            <div class="p-2.5 rounded-xl bg-red-50 border border-red-200">
+              <p class="text-[10px] font-bold text-red-800 uppercase">Salidas</p>
+              <p id="repOSalidas" class="font-extrabold text-red-600 mt-0.5">Q 0.00</p>
+            </div>
+            <div class="p-2.5 rounded-xl bg-indigo-50 border border-indigo-200">
+              <p class="text-[10px] font-bold text-indigo-800 uppercase">SAT 5%</p>
+              <p id="repOSat" class="font-extrabold text-indigo-700 mt-0.5">Q 0.00</p>
+            </div>
+            <div class="p-2.5 rounded-xl bg-blue-50 border border-blue-200">
+              <p class="text-[10px] font-bold text-blue-800 uppercase">Flujo Neto</p>
+              <p id="repONeto" class="font-extrabold text-blue-900 mt-0.5">Q 0.00</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-emerald-200 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold text-emerald-700"><i class="fa-solid fa-notes-medical mr-1"></i> Reporte Farmahorro (BAC)</h3>
+            <span class="text-[11px] font-semibold text-slate-500">Rango filtrado</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+            <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200">
+              <p class="text-[10px] font-bold text-emerald-800 uppercase">Entradas</p>
+              <p id="repFEntradas" class="font-extrabold text-emerald-700 mt-0.5">Q 0.00</p>
+            </div>
+            <div class="p-2.5 rounded-xl bg-red-50 border border-red-200">
+              <p class="text-[10px] font-bold text-red-800 uppercase">Salidas</p>
+              <p id="repFSalidas" class="font-extrabold text-red-600 mt-0.5">Q 0.00</p>
+            </div>
+            <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200">
+              <p class="text-[10px] font-bold text-rose-800 uppercase">Comisión 3%</p>
+              <p id="repFCom" class="font-extrabold text-rose-700 mt-0.5">Q 0.00</p>
+            </div>
+            <div class="p-2.5 rounded-xl bg-teal-50 border border-teal-200">
+              <p class="text-[10px] font-bold text-teal-800 uppercase">Flujo Neto</p>
+              <p id="repFNeto" class="font-extrabold text-teal-900 mt-0.5">Q 0.00</p>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -857,10 +914,23 @@
       tbody.innerHTML = "";
 
       let entradas = 0, salidas = 0;
+      let oEnt = 0, oSal = 0, oSat = 0;
+      let fEnt = 0, fSal = 0, fCom = 0;
+
       filtrados.forEach(m => {
         const val = Number(m.monto || 0);
         if (val >= 0) entradas += val;
         else salidas += Math.abs(val);
+
+        if (m.negocio === "osmotec") {
+          if (val >= 0) oEnt += val;
+          else oSal += Math.abs(val);
+          if (m.categoria === "pago_sat") oSat += Math.abs(val);
+        } else if (m.negocio === "farmahorro") {
+          if (val >= 0) fEnt += val;
+          else fSal += Math.abs(val);
+          if (m.categoria === "comision_bac") fCom += Math.abs(val);
+        }
 
         const tr = document.createElement("tr");
         tr.innerHTML = `
@@ -874,6 +944,16 @@
         `;
         tbody.appendChild(tr);
       });
+
+      document.getElementById("repOEntradas").textContent = Q(oEnt);
+      document.getElementById("repOSalidas").textContent = Q(oSal);
+      document.getElementById("repOSat").textContent = Q(oSat);
+      document.getElementById("repONeto").textContent = Q(oEnt - oSal);
+
+      document.getElementById("repFEntradas").textContent = Q(fEnt);
+      document.getElementById("repFSalidas").textContent = Q(fSal);
+      document.getElementById("repFCom").textContent = Q(fCom);
+      document.getElementById("repFNeto").textContent = Q(fEnt - fSal);
 
       document.getElementById("repEntradas").textContent = Q(entradas);
       document.getElementById("repSalidas").textContent = Q(salidas);
