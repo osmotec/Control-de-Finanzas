@@ -3,50 +3,83 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Control Financiero 2027 | 3 Módulos</title>
+  <title>Control Financiero 2027 | OSMOTEC & Farmahorro</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
   <style>
-    body { font-family: system-ui, -apple-system, sans-serif; background: #f1f5f9; }
-    .mod-active { background: #0f172a; color: #fff; border-color: #0f172a; }
+    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #eef2f6; }
+    .mod-btn[data-mod="osmotec"] { border-color: #93c5fd; color: #1d4ed8; background: #eff6ff; }
+    .mod-btn[data-mod="osmotec"].mod-active { background: #2563eb; color: #ffffff; border-color: #1d4ed8; box-shadow: 0 6px 16px -4px rgba(37, 99, 235, 0.45); }
+
+    .mod-btn[data-mod="farmahorro"] { border-color: #6ee7b7; color: #047857; background: #ecfdf5; }
+    .mod-btn[data-mod="farmahorro"].mod-active { background: #059669; color: #ffffff; border-color: #047857; box-shadow: 0 6px 16px -4px rgba(5, 150, 105, 0.45); }
+
+    .mod-btn[data-mod="resumen"] { border-color: #a5b4fc; color: #4338ca; background: #eef2ff; }
+    .mod-btn[data-mod="resumen"].mod-active { background: #4f46e5; color: #ffffff; border-color: #4338ca; box-shadow: 0 6px 16px -4px rgba(79, 70, 229, 0.45); }
+
+    .print-header { display: none; }
     @media print {
-      header button, nav, form, [data-del], [data-abonar], .no-print { display: none !important; }
-      body { background: #fff !important; }
+      .no-print, [data-del], [data-abonar] { display: none !important; }
+      body { background: #ffffff !important; padding-bottom: 0 !important; }
+      .print-header { display: block !important; }
+      .mod-panel { display: block !important; }
+      #mod-osmotec, #mod-farmahorro { display: none !important; }
+      #mod-resumen { display: block !important; }
+      .shadow-sm, .shadow-lg { box-shadow: none !important; }
     }
   </style>
 </head>
-<body class="text-slate-800 pb-16">
+<body class="text-slate-800 pb-24 md:pb-12">
 
   <!-- APP PRINCIPAL (ACCESO DIRECTO) -->
-  <div id="appScreen" class="max-w-6xl mx-auto px-4 pt-5">
-    <header class="flex flex-wrap items-center justify-between gap-3 mb-4 bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
-      <div>
-        <h1 class="text-lg font-bold leading-tight">Control Financiero 2027</h1>
-        <p class="text-xs text-slate-500">Los Amates, Izabal • Pequeño Contribuyente • finanzas-23a12</p>
+  <div id="appScreen" class="max-w-6xl mx-auto px-3 sm:px-5 pt-4 sm:pt-6">
+    <!-- Encabezado ejecutivo para impresión / PDF -->
+    <div class="print-header border-b-2 border-slate-900 pb-3 mb-4">
+      <div class="flex items-start justify-between">
+        <div>
+          <h1 class="text-xl font-extrabold text-slate-900">Reporte Financiero Consolidado 2027</h1>
+          <p class="text-xs text-slate-600">OSMOTEC &amp; Farmahorro • Los Amates, Izabal, Guatemala • Pequeño Contribuyente</p>
+        </div>
+        <div class="text-right text-xs text-slate-600">
+          <p><strong>Proyecto:</strong> finanzas-23a12</p>
+          <p><strong>Emitido:</strong> <span id="printFecha"></span></p>
+        </div>
       </div>
-      <div class="flex gap-2 no-print">
-        <button id="btnImprimirHeader" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3.5 py-2 rounded-lg">
-          <i class="fa-solid fa-print mr-1"></i> Imprimir / PDF
+    </div>
+
+    <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4 bg-white p-4 rounded-2xl shadow-sm border border-slate-200 no-print">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-wallet"></i>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold leading-tight text-slate-900">Control Financiero 2027</h1>
+          <p class="text-[11px] sm:text-xs text-slate-500">Los Amates, Izabal • Pequeño Contribuyente • <span class="font-mono">finanzas-23a12</span></p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="btnImprimirHeader" class="flex-1 sm:flex-initial bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition">
+          <i class="fa-solid fa-print mr-1.5"></i> Imprimir / PDF
         </button>
-        <button id="btnExportarCsvHeader" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg">
-          <i class="fa-solid fa-file-excel mr-1"></i> Exportar Excel
+        <button id="btnExportarCsvHeader" class="flex-1 sm:flex-initial bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition">
+          <i class="fa-solid fa-file-excel mr-1.5"></i> Exportar CSV
         </button>
       </div>
     </header>
 
-    <!-- 3 MÓDULOS PRINCIPALES -->
-    <nav class="grid grid-cols-3 gap-2 mb-5 no-print">
-      <button data-mod="osmotec" class="mod-btn mod-active py-3 px-3 rounded-xl font-bold text-xs sm:text-sm border border-slate-200 bg-white flex items-center justify-center gap-2">
+    <!-- NAVEGACIÓN DE MÓDULOS (TOP EN PC, ANCLADA ABAJO EN MÓVIL) -->
+    <nav class="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 px-3 py-2 grid grid-cols-3 gap-2 md:static md:bg-transparent md:border-0 md:p-0 md:mb-5 no-print">
+      <button data-mod="osmotec" class="mod-btn mod-active py-2.5 md:py-3 px-2 sm:px-3 rounded-xl font-bold text-[11px] sm:text-sm border transition flex items-center justify-center gap-1.5 sm:gap-2">
         <i class="fa-solid fa-screwdriver-wrench"></i>
         <span>1. OSMOTEC</span>
       </button>
-      <button data-mod="farmahorro" class="mod-btn py-3 px-3 rounded-xl font-bold text-xs sm:text-sm border border-slate-200 bg-white text-slate-700 flex items-center justify-center gap-2">
+      <button data-mod="farmahorro" class="mod-btn py-2.5 md:py-3 px-2 sm:px-3 rounded-xl font-bold text-[11px] sm:text-sm border transition flex items-center justify-center gap-1.5 sm:gap-2">
         <i class="fa-solid fa-notes-medical"></i>
         <span>2. Farmahorro</span>
       </button>
-      <button data-mod="resumen" class="mod-btn py-3 px-3 rounded-xl font-bold text-xs sm:text-sm border border-slate-200 bg-white text-slate-700 flex items-center justify-center gap-2">
+      <button data-mod="resumen" class="mod-btn py-2.5 md:py-3 px-2 sm:px-3 rounded-xl font-bold text-[11px] sm:text-sm border transition flex items-center justify-center gap-1.5 sm:gap-2">
         <i class="fa-solid fa-chart-pie"></i>
-        <span>3. Resumen</span>
+        <span>3. Reportes</span>
       </button>
     </nav>
 
@@ -305,27 +338,30 @@
     </section>
 
     <!-- ===================================================== -->
-    <!-- MÓDULO 3: RESUMEN GLOBAL (AMBOS NEGOCIOS)              -->
+    <!-- MÓDULO 3: REPORTES PROFESIONALES (CONSOLIDADO)        -->
     <!-- ===================================================== -->
     <section id="mod-resumen" class="mod-panel hidden space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-indigo-200 shadow-sm">
         <div>
-          <h2 class="text-sm font-bold">Resumen Consolidado 2027</h2>
-          <p class="text-xs text-slate-500">Efectivo real en cajas, saldos bancarios, depósitos y SAT</p>
+          <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 mb-1">
+            <i class="fa-solid fa-file-contract"></i> Reporte Ejecutivo
+          </span>
+          <h2 class="text-base font-extrabold text-slate-900">Resumen Consolidado &amp; Auditoría 2027</h2>
+          <p class="text-xs text-slate-500">Liquidez real, comisiones POS, retenciones SAT 5% y bitácora filtrable</p>
         </div>
         <div class="flex gap-2 no-print">
-          <button id="btnImprimirResumen" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3.5 py-2 rounded-lg">
+          <button id="btnImprimirResumen" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl">
             <i class="fa-solid fa-print mr-1"></i> Imprimir / PDF
           </button>
-          <button id="btnExportarCsvResumen" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg">
-            <i class="fa-solid fa-file-excel mr-1"></i> Exportar Excel
+          <button id="btnExportarCsvResumen" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl">
+            <i class="fa-solid fa-file-excel mr-1"></i> Exportar CSV
           </button>
         </div>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <div class="bg-white p-4 rounded-2xl border border-slate-900 shadow-sm">
-          <p class="text-[11px] font-bold text-slate-600 uppercase">Efectivo Total en Cajas (Vueltos)</p>
+        <div class="bg-white p-4 rounded-2xl border border-indigo-200 shadow-sm">
+          <p class="text-[11px] font-bold text-indigo-700 uppercase">Efectivo Total en Cajas</p>
           <p id="rCajaGlobal" class="text-2xl font-extrabold text-slate-900 mt-1">Q 0.00</p>
           <p class="text-[11px] text-slate-500 mt-1">OSMOTEC + Farmahorro</p>
         </div>
@@ -339,20 +375,20 @@
           <p id="rDepositadoGlobal" class="text-2xl font-extrabold text-cyan-700 mt-1">Q 0.00</p>
           <p class="text-[11px] text-slate-500 mt-1">Caja → Banrural y BAC</p>
         </div>
-        <div class="bg-white p-4 rounded-2xl border border-indigo-200 shadow-sm">
-          <p class="text-[11px] font-bold text-indigo-800 uppercase">SAT (5% Mes)</p>
-          <p id="rSatImpuesto" class="text-2xl font-extrabold text-indigo-700 mt-1">Q 0.00</p>
+        <div class="bg-white p-4 rounded-2xl border border-violet-200 shadow-sm">
+          <p class="text-[11px] font-bold text-violet-800 uppercase">SAT (5% Mes)</p>
+          <p id="rSatImpuesto" class="text-2xl font-extrabold text-violet-700 mt-1">Q 0.00</p>
           <p class="text-[11px] text-slate-500 mt-1">Declarado mes: <strong id="rSatMes">Q 0.00</strong></p>
         </div>
       </div>
 
       <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-        <div class="flex justify-between items-center">
-          <h3 class="text-sm font-bold">Comparativa por Negocio</h3>
+        <div class="flex flex-wrap justify-between items-center gap-2">
+          <h3 class="text-sm font-bold text-slate-900">Comparativa por Negocio</h3>
           <span class="text-xs text-slate-500">Tope anual Pequeño Contribuyente: Q150,000 (<strong id="rSatPct">0%</strong>)</span>
         </div>
-        <div class="w-full bg-slate-200 rounded-full h-2">
-          <div id="rSatBar" class="bg-indigo-600 h-2 rounded-full" style="width: 0%"></div>
+        <div class="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden">
+          <div id="rSatBar" class="bg-indigo-600 h-2.5 rounded-full transition-all" style="width: 0%"></div>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-left text-xs sm:text-sm">
@@ -384,6 +420,58 @@
                 <td class="p-3 text-right text-slate-400">-</td>
               </tr>
             </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Bitácora filtrable para auditoría y exportación -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 border-b border-slate-100 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">Bitácora Consolidada de Movimientos</h3>
+            <p class="text-[11px] text-slate-500">Filtra por negocio, cuenta o rango de fechas para auditar o exportar</p>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 no-print">
+            <select id="filtroNegocio" class="px-2.5 py-2 rounded-lg border border-slate-300 text-xs font-semibold">
+              <option value="todos">Todos los negocios</option>
+              <option value="osmotec">OSMOTEC</option>
+              <option value="farmahorro">Farmahorro</option>
+            </select>
+            <select id="filtroCategoria" class="px-2.5 py-2 rounded-lg border border-slate-300 text-xs font-semibold">
+              <option value="todas">Todos los tipos</option>
+              <option value="venta">Ventas / Cierres</option>
+              <option value="deposito">Depósitos</option>
+              <option value="gasto">Gastos</option>
+              <option value="pago_sat">Pagos SAT 5%</option>
+              <option value="comision_bac">Comisión BAC 3%</option>
+              <option value="pago_fiado">Abonos Fiado</option>
+            </select>
+            <input id="filtroDesde" type="date" class="px-2.5 py-2 rounded-lg border border-slate-300 text-xs" />
+            <input id="filtroHasta" type="date" class="px-2.5 py-2 rounded-lg border border-slate-300 text-xs" />
+          </div>
+        </div>
+
+        <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap gap-4 text-xs">
+          <span>Entradas: <strong id="repEntradas" class="text-emerald-700">Q 0.00</strong></span>
+          <span>Salidas / Comisiones / SAT: <strong id="repSalidas" class="text-red-600">Q 0.00</strong></span>
+          <span>Flujo Neto Filtrado: <strong id="repNeto" class="text-slate-900">Q 0.00</strong></span>
+          <span class="ml-auto text-slate-500">Registros: <strong id="repCount">0</strong></span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+              <tr>
+                <th class="p-3">Fecha</th>
+                <th class="p-3">Negocio</th>
+                <th class="p-3">Tipo</th>
+                <th class="p-3">Cuenta</th>
+                <th class="p-3">Detalle</th>
+                <th class="p-3 text-right">Monto</th>
+                <th class="p-3 text-right">SAT Base</th>
+              </tr>
+            </thead>
+            <tbody id="tablaReporte" class="divide-y divide-slate-100"></tbody>
           </table>
         </div>
       </div>
@@ -446,6 +534,7 @@
       const el = document.getElementById(id);
       if (el) el.value = hoyISO();
     });
+    document.getElementById("printFecha").textContent = new Date().toLocaleString("es-GT");
 
     async function guardarLoteMovimientos(movimientos) {
       const batch = writeBatch(db);
@@ -496,11 +585,61 @@
         btn.classList.add("mod-active");
         document.querySelectorAll(".mod-panel").forEach(p => p.classList.add("hidden"));
         document.getElementById("mod-" + btn.dataset.mod).classList.remove("hidden");
+        window.scrollTo({ top: 0, behavior: "smooth" });
       });
     });
 
     let fiadosData = [];
     let ultimosMovimientos = [];
+
+    function obtenerMovimientosFiltrados() {
+      const neg = document.getElementById("filtroNegocio").value;
+      const cat = document.getElementById("filtroCategoria").value;
+      const desde = document.getElementById("filtroDesde").value;
+      const hasta = document.getElementById("filtroHasta").value;
+
+      return ultimosMovimientos.filter(m => {
+        if (neg !== "todos" && m.negocio !== neg) return false;
+        if (cat !== "todas" && m.categoria !== cat) return false;
+        if (desde && (m.fecha || "") < desde) return false;
+        if (hasta && (m.fecha || "") > hasta) return false;
+        return true;
+      });
+    }
+
+    function renderBitacoraReporte() {
+      const filtrados = obtenerMovimientosFiltrados();
+      const tbody = document.getElementById("tablaReporte");
+      tbody.innerHTML = "";
+
+      let entradas = 0, salidas = 0;
+      filtrados.forEach(m => {
+        const val = Number(m.monto || 0);
+        if (val >= 0) entradas += val;
+        else salidas += Math.abs(val);
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="p-3 whitespace-nowrap">${m.fecha || ""}</td>
+          <td class="p-3 uppercase font-bold ${m.negocio === "osmotec" ? "text-blue-700" : "text-emerald-700"}">${m.negocio}</td>
+          <td class="p-3 whitespace-nowrap">${m.categoria || ""}</td>
+          <td class="p-3 uppercase font-semibold">${m.cuenta || ""}</td>
+          <td class="p-3">${m.nota || ""}</td>
+          <td class="p-3 text-right whitespace-nowrap font-bold ${val >= 0 ? "text-emerald-700" : "text-red-600"}">${Q(val)}</td>
+          <td class="p-3 text-right whitespace-nowrap text-indigo-700">${Number(m.montoSat || 0) > 0 ? Q(m.montoSat) : "-"}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById("repEntradas").textContent = Q(entradas);
+      document.getElementById("repSalidas").textContent = Q(salidas);
+      document.getElementById("repNeto").textContent = Q(entradas - salidas);
+      document.getElementById("repCount").textContent = String(filtrados.length);
+    }
+
+    ["filtroNegocio", "filtroCategoria", "filtroDesde", "filtroHasta"].forEach(id => {
+      document.getElementById(id).addEventListener("change", renderBitacoraReporte);
+    });
 
     function iniciarListeners() {
       const hace90 = new Date();
@@ -513,6 +652,7 @@
           .map(d => ({ id: d.id, ...d.data() }))
           .filter(m => (m.fecha || "") >= corte);
         renderTodo(ultimosMovimientos);
+        renderBitacoraReporte();
       });
 
       onSnapshot(collection(db, "fiados_osmotec"), (snap) => {
@@ -523,10 +663,14 @@
       });
     }
 
-    function imprimirReporte() { window.print(); }
+    function imprimirReporte() {
+      document.getElementById("printFecha").textContent = new Date().toLocaleString("es-GT");
+      window.print();
+    }
     function exportarCsv() {
+      const lista = obtenerMovimientosFiltrados();
       const filas = [["Fecha", "Negocio", "Cuenta", "Categoria", "Detalle", "Monto", "SAT"]];
-      ultimosMovimientos.forEach(m => {
+      lista.forEach(m => {
         filas.push([m.fecha, m.negocio, m.cuenta, m.categoria, `"${(m.nota || "").replace(/"/g, '""')}"`, m.monto, m.montoSat || 0]);
       });
       const csv = filas.map(f => f.join(",")).join("\n");
