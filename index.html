@@ -12,6 +12,28 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
+  <script>
+    (function () {
+      function mostrarBannerError(msg) {
+        var box = document.getElementById("debugErrBanner");
+        if (!box) {
+          box = document.createElement("div");
+          box.id = "debugErrBanner";
+          box.style.cssText =
+            "position:fixed;top:0;left:0;right:0;z-index:99999;background:#b91c1c;color:#fff;font-size:12px;font-weight:700;padding:10px 12px;word-break:break-word;box-shadow:0 4px 12px rgba(0,0,0,.35);";
+          document.documentElement.appendChild(box);
+        }
+        box.textContent = "ERROR APP: " + msg;
+      }
+      window.addEventListener("error", function (e) {
+        mostrarBannerError((e.message || "Error JS") + " (línea " + (e.lineno || "?") + ")");
+      });
+      window.addEventListener("unhandledrejection", function (e) {
+        var r = e.reason;
+        mostrarBannerError("Promesa: " + (r && r.message ? r.message : String(r)));
+      });
+    })();
+  </script>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
   <style>
@@ -313,11 +335,11 @@
         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-5">
           <div>
             <h2 class="text-sm font-bold text-emerald-700 mb-3"><i class="fa-solid fa-cash-register mr-1"></i> Venta / Cierre Farmahorro</h2>
-            <form id="formFarmaVenta" class="space-y-3">
+            <form id="formFarmaVenta" novalidate class="space-y-3">
               <div class="grid grid-cols-2 gap-3">
                 <div>
                   <label class="block text-xs font-semibold text-slate-600 mb-1">Fecha</label>
-                  <input id="fFecha" type="date" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+                  <input id="fFecha" type="date" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
                 </div>
                 <div>
                   <label class="block text-xs font-semibold text-slate-600 mb-1">Total Cierre del Día (Q)</label>
@@ -672,7 +694,7 @@
     </section>
   </div>
 
-  <!-- MODALES (sin cambios) -->
+  <!-- MODALES -->
   <div id="modalAbono" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
     <div class="bg-white rounded-2xl p-5 w-full max-w-sm shadow-xl">
       <h3 class="font-bold text-base mb-1">Abonar Deuda OSMOTEC</h3>
@@ -1686,13 +1708,13 @@
       }
     });
 
-    document.getElementById("formFarmaVenta").addEventListener("submit", async (e) => {
+    async function manejarGuardarFarmaVenta(e) {
       e.preventDefault();
       const btn = document.getElementById("btnGuardarFarma");
-      const fecha = document.getElementById("fFecha").value;
-      const cierre = parseFloat(document.getElementById("fCierreTotal").value) || 0;
-      const posInput = parseFloat(document.getElementById("fPos").value) || 0;
-      const sat = parseFloat(document.getElementById("fSat").value) || 0;
+      const fecha = document.getElementById("fFecha").value || hoyISO();
+      const cierre = parseFloat(String(document.getElementById("fCierreTotal").value || "0").replace(",", ".")) || 0;
+      const posInput = parseFloat(String(document.getElementById("fPos").value || "0").replace(",", ".")) || 0;
+      const sat = parseFloat(String(document.getElementById("fSat").value || "0").replace(",", ".")) || 0;
       const satCuenta = document.getElementById("fSatCuenta").value;
       const nota = document.getElementById("fNota").value || "Cierre diario";
 
@@ -1752,7 +1774,7 @@
       try {
         await guardarLoteMovimientos(lote);
         mostrarEstado("fEstadoMsg", `Guardado: Caja ${Q(efectivoCaja)} | BAC neto ${Q(posInput * 0.97)}${impuestoSat > 0 ? ` | SAT -${Q(impuestoSat)}` : ""}`);
-        e.target.reset();
+        document.getElementById("formFarmaVenta").reset();
         document.getElementById("fFecha").value = hoyISO();
         document.getElementById("fCierreTotal").value = "0";
         document.getElementById("fPos").value = "0";
@@ -1765,7 +1787,9 @@
         btn.disabled = false;
         btn.textContent = origTxt;
       }
-    });
+    }
+
+    document.getElementById("formFarmaVenta").addEventListener("submit", manejarGuardarFarmaVenta);
 
     document.getElementById("formFarmaDeposito").addEventListener("submit", async (e) => {
       e.preventDefault();
