@@ -51,9 +51,7 @@
 </head>
 <body class="text-slate-800 pt-24 md:pt-0 pb-40 md:pb-12">
 
-  <!-- APP PRINCIPAL (ACCESO DIRECTO) -->
   <div id="appScreen" class="max-w-6xl mx-auto px-3 sm:px-5 pt-2 md:pt-4">
-    <!-- Encabezado ejecutivo para impresión / PDF -->
     <div class="print-header">
       <div class="flex items-start justify-between gap-4">
         <div>
@@ -69,9 +67,7 @@
       </div>
     </div>
 
-    <!-- BLOQUE SUPERIOR ANCLADO EN PC (ENCABEZADO + ACCIONES + MÓDULOS) -->
     <div class="md:sticky md:top-0 md:z-50 md:bg-[#eef2f6]/95 md:backdrop-blur md:pt-2 md:pb-3 md:mb-3 no-print">
-      <!-- ENCABEZADO ANCLADO -->
       <header class="fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-3 py-2.5 md:static md:rounded-2xl md:border md:p-3.5 md:mb-2.5 shadow-sm">
         <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
           <div class="flex items-center gap-3 min-w-0">
@@ -92,7 +88,6 @@
         </div>
       </header>
 
-      <!-- BARRA ANCLADA DE ACCIONES (IMPRIMIR / CSV) -->
       <div class="fixed bottom-16 left-0 right-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200 px-3 py-2 flex items-center gap-2 md:static md:rounded-2xl md:border md:shadow-sm md:mb-2.5">
         <button id="btnImprimirHeader" class="flex-1 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition flex items-center justify-center">
           <i class="fa-solid fa-print mr-1.5"></i> Imprimir / PDF
@@ -102,7 +97,6 @@
         </button>
       </div>
 
-      <!-- NAVEGACIÓN DE MÓDULOS (ANCLADA ARRIBA EN PC, ABAJO EN MÓVIL) -->
       <nav class="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 px-3 py-2 grid grid-cols-3 gap-2 md:static md:bg-transparent md:border-0 md:p-0">
         <button data-mod="osmotec" class="mod-btn mod-active py-2.5 md:py-2.5 px-2 sm:px-3 rounded-xl font-bold text-[11px] sm:text-sm border transition flex items-center justify-center gap-1.5 sm:gap-2">
           <i class="fa-solid fa-screwdriver-wrench"></i>
@@ -119,9 +113,7 @@
       </nav>
     </div>
 
-    <!-- ===================================================== -->
-    <!-- MÓDULO 1: OSMOTEC (BANRURAL)                          -->
-    <!-- ===================================================== -->
+    <!-- MÓDULO 1: OSMOTEC -->
     <section id="mod-osmotec" class="mod-panel space-y-4">
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <div class="bg-white p-4 rounded-2xl border border-blue-200 shadow-sm">
@@ -287,9 +279,7 @@
       </div>
     </section>
 
-    <!-- ===================================================== -->
-    <!-- MÓDULO 2: FARMAHORRO (BAC)                            -->
-    <!-- ===================================================== -->
+    <!-- MÓDULO 2: FARMAHORRO -->
     <section id="mod-farmahorro" class="mod-panel hidden space-y-4">
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
         <div class="bg-white p-4 rounded-2xl border border-emerald-200 shadow-sm">
@@ -466,9 +456,7 @@
       </div>
     </section>
 
-    <!-- ===================================================== -->
-    <!-- MÓDULO 3: REPORTES PROFESIONALES (CONSOLIDADO)        -->
-    <!-- ===================================================== -->
+    <!-- MÓDULO 3: REPORTES -->
     <section id="mod-resumen" class="mod-panel hidden space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-indigo-200 shadow-sm print-keep">
         <div>
@@ -486,12 +474,11 @@
         </div>
       </div>
 
-      <!-- Reportes separados por negocio (del rango activo en la bitácora) -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 print-keep">
         <div class="bg-white p-5 rounded-2xl border border-blue-200 shadow-sm space-y-3">
-          <div class="flex items-center justify-between">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
             <h3 class="text-sm font-extrabold text-blue-700"><i class="fa-solid fa-screwdriver-wrench mr-1"></i> OSMOTEC (Banrural)</h3>
-            <span class="text-[11px] font-semibold text-slate-500">Rango filtrado</span>
+            <span class="text-[11px] font-semibold text-slate-600">Vigente: Caja <strong id="repOVigCaja">Q 0.00</strong> • Banrural <strong id="repOVigBanco">Q 0.00</strong></span>
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
             <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200">
@@ -514,9 +501,9 @@
         </div>
 
         <div class="bg-white p-5 rounded-2xl border border-emerald-200 shadow-sm space-y-3">
-          <div class="flex items-center justify-between">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
             <h3 class="text-sm font-extrabold text-emerald-700"><i class="fa-solid fa-notes-medical mr-1"></i> Farmahorro (BAC)</h3>
-            <span class="text-[11px] font-semibold text-slate-500">Rango filtrado</span>
+            <span class="text-[11px] font-semibold text-slate-600">Vigente: Caja <strong id="repFVigCaja">Q 0.00</strong> • BAC <strong id="repFVigBanco">Q 0.00</strong></span>
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
             <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200">
@@ -610,7 +597,6 @@
         </div>
       </div>
 
-      <!-- Bitácora filtrable para auditoría y exportación -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="p-4 border-b border-slate-100 space-y-3">
           <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
@@ -673,7 +659,6 @@
         </div>
       </div>
 
-      <!-- Pie de firma para PDF -->
       <div class="print-footer text-xs text-slate-600">
         <div>
           <p class="font-bold text-slate-900">Juan Carlos Garcia Morales</p>
@@ -686,7 +671,7 @@
     </section>
   </div>
 
-  <!-- MODAL ABONO FIADO OSMOTEC -->
+  <!-- MODALES -->
   <div id="modalAbono" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
     <div class="bg-white rounded-2xl p-5 w-full max-w-sm shadow-xl">
       <h3 class="font-bold text-base mb-1">Abonar Deuda OSMOTEC</h3>
@@ -707,7 +692,6 @@
     </div>
   </div>
 
-  <!-- MODAL ABONO FIADO FARMAHORRO -->
   <div id="modalAbonoFarma" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
     <div class="bg-white rounded-2xl p-5 w-full max-w-sm shadow-xl">
       <h3 class="font-bold text-base mb-1">Abonar Deuda Farmahorro</h3>
@@ -728,7 +712,6 @@
     </div>
   </div>
 
-  <!-- MODAL PAGAR GASTO FIJO -->
   <div id="modalPagarFijo" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
     <div class="bg-white rounded-2xl p-5 w-full max-w-sm shadow-xl">
       <h3 class="font-bold text-base mb-1">Registrar Pago Fijo</h3>
@@ -817,6 +800,7 @@
     });
 
     const Q = (n) => "Q " + Number(n || 0).toLocaleString("es-GT", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const norm = (v) => (v || "").toString().toLowerCase().trim();
     const fechaLocalISO = (d = new Date()) => {
       const off = d.getTimezoneOffset() * 60000;
       return new Date(d.getTime() - off).toISOString().split("T")[0];
@@ -901,7 +885,7 @@
 
     function confirmarCierreDuplicado(negocio, fecha) {
       const existentes = ultimosMovimientos.filter(
-        m => m.negocio === negocio && m.fecha === fecha && m.categoria === "venta"
+        m => norm(m.negocio) === negocio && m.fecha === fecha && norm(m.categoria) === "venta"
       );
       if (existentes.length === 0) return true;
       const suma = existentes.reduce((acc, m) => acc + Math.max(0, Number(m.monto || 0)), 0);
@@ -958,8 +942,10 @@
       const hasta = document.getElementById("filtroHasta").value;
 
       return ultimosMovimientos.filter(m => {
-        if (neg !== "todos" && m.negocio !== neg) return false;
-        if (cat !== "todas" && m.categoria !== cat) return false;
+        const mNeg = norm(m.negocio);
+        const mCat = norm(m.categoria);
+        if (neg !== "todos" && mNeg !== neg) return false;
+        if (cat !== "todas" && mCat !== cat) return false;
         if (desde && (m.fecha || "") < desde) return false;
         if (hasta && (m.fecha || "") > hasta) return false;
         return true;
@@ -977,25 +963,28 @@
 
       filtrados.forEach(m => {
         const val = Number(m.monto || 0);
+        const mNeg = norm(m.negocio);
+        const mCat = norm(m.categoria);
+
         if (val >= 0) entradas += val;
         else salidas += Math.abs(val);
 
-        if (m.negocio === "osmotec") {
+        if (mNeg === "osmotec") {
           if (val >= 0) oEnt += val;
           else oSal += Math.abs(val);
-          if (m.categoria === "pago_sat") oSat += Math.abs(val);
-        } else if (m.negocio === "farmahorro") {
+          if (mCat === "pago_sat") oSat += Math.abs(val);
+        } else if (mNeg === "farmahorro") {
           if (val >= 0) fEnt += val;
           else fSal += Math.abs(val);
-          if (m.categoria === "comision_bac") fCom += Math.abs(val);
+          if (mCat === "comision_bac") fCom += Math.abs(val);
         }
 
         const tr = document.createElement("tr");
         tr.innerHTML = `
           <td class="p-3 whitespace-nowrap">${m.fecha || ""}</td>
-          <td class="p-3 uppercase font-bold ${m.negocio === "osmotec" ? "text-blue-700" : "text-emerald-700"}">${m.negocio}</td>
-          <td class="p-3 whitespace-nowrap">${m.categoria || ""}</td>
-          <td class="p-3 uppercase font-semibold">${m.cuenta || ""}</td>
+          <td class="p-3 uppercase font-bold ${mNeg === "osmotec" ? "text-blue-700" : "text-emerald-700"}">${mNeg}</td>
+          <td class="p-3 whitespace-nowrap">${mCat}</td>
+          <td class="p-3 uppercase font-semibold">${norm(m.cuenta)}</td>
           <td class="p-3">${m.nota || ""}</td>
           <td class="p-3 text-right whitespace-nowrap font-bold ${val >= 0 ? "text-emerald-700" : "text-red-600"}">${Q(val)}</td>
           <td class="p-3 text-right whitespace-nowrap text-indigo-700">${Number(m.montoSat || 0) > 0 ? Q(m.montoSat) : "-"}</td>
@@ -1093,7 +1082,7 @@
       const mesActual = hoyISO().slice(0, 7);
       const diaHoy = new Date().getDate();
       const lista = gastosFijosData
-        .filter(g => g.negocio === negocio)
+        .filter(g => norm(g.negocio) === negocio)
         .sort((a, b) => Number(a.dia || 1) - Number(b.dia || 1));
 
       if (lista.length === 0) {
@@ -1129,12 +1118,12 @@
           const item = gastosFijosData.find(x => x.id === btn.dataset.pagarFijo);
           if (!item) return;
           document.getElementById("fijoId").value = item.id;
-          document.getElementById("fijoInfo").textContent = `${item.concepto} • ${item.negocio.toUpperCase()} (Día ${item.dia})`;
+          document.getElementById("fijoInfo").textContent = `${item.concepto} • ${norm(item.negocio).toUpperCase()} (Día ${item.dia})`;
           document.getElementById("fijoMonto").value = item.monto;
           document.getElementById("fijoFecha").value = hoyISO();
           document.getElementById("fijoBoleta").value = "";
           const sel = document.getElementById("fijoCuenta");
-          sel.innerHTML = item.negocio === "osmotec"
+          sel.innerHTML = norm(item.negocio) === "osmotec"
             ? `<option value="banrural" selected>Descontar de Banco Banrural</option><option value="caja">Sale de Caja OSMOTEC (Vueltos)</option>`
             : `<option value="bac" selected>Descontar de Banco BAC</option><option value="caja">Sale de Caja Farmahorro (Vueltos)</option>`;
           document.getElementById("modalPagarFijo").classList.remove("hidden");
@@ -1249,6 +1238,9 @@
       lista.forEach(m => {
         const val = Number(m.monto || 0);
         const sat = Number(m.montoSat || 0);
+        const mNeg = norm(m.negocio);
+        const mCat = norm(m.categoria);
+        const mCta = norm(m.cuenta);
         const esMes = (m.fecha || "").startsWith(mes);
         const esAnio = (m.fecha || "").startsWith(anio);
 
@@ -1257,30 +1249,30 @@
           if (esAnio) satAnual += sat;
         }
 
-        if (m.negocio === "osmotec") {
-          if (m.cuenta === "caja") oCaja += val;
-          if (m.cuenta === "banrural") {
+        if (mNeg === "osmotec") {
+          if (mCta === "caja") oCaja += val;
+          if (mCta === "banrural") {
             oBanco += val;
-            if (m.categoria === "deposito" && esMes) oDepMes += val;
+            if (mCat === "deposito" && esMes) oDepMes += val;
           }
-        } else if (m.negocio === "farmahorro") {
-          if (m.cuenta === "caja") fCaja += val;
-          if (m.cuenta === "bac") {
+        } else if (mNeg === "farmahorro") {
+          if (mCta === "caja") fCaja += val;
+          if (mCta === "bac") {
             fBanco += val;
-            if (m.categoria === "deposito" && esMes) fDepMes += val;
-            if (m.categoria === "comision_bac" && esMes) fComMes += Math.abs(val);
+            if (mCat === "deposito" && esMes) fDepMes += val;
+            if (mCat === "comision_bac" && esMes) fComMes += Math.abs(val);
           }
         }
 
         if (!esMes) return;
 
-        const etiqueta = m.categoria === "saldo_inicial"
+        const etiqueta = mCat === "saldo_inicial"
           ? `<span class="px-2 py-0.5 rounded bg-slate-200 text-slate-800 font-bold">SALDO INICIAL</span>`
-          : m.categoria === "deposito"
+          : mCat === "deposito"
           ? `<span class="px-2 py-0.5 rounded bg-cyan-100 text-cyan-800 font-bold">DEPÓSITO</span>`
-          : m.categoria === "comision_bac"
+          : mCat === "comision_bac"
           ? `<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-700 font-bold">COMISIÓN 3%</span>`
-          : m.categoria === "pago_sat"
+          : mCat === "pago_sat"
           ? `<span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 font-bold">PAGO SAT 5%</span>`
           : val >= 0
           ? `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">ENTRADA</span>`
@@ -1290,15 +1282,15 @@
         tr.innerHTML = `
           <td class="p-3 whitespace-nowrap">${m.fecha}</td>
           <td class="p-3 whitespace-nowrap">${etiqueta}</td>
-          <td class="p-3 uppercase font-semibold">${m.cuenta}</td>
+          <td class="p-3 uppercase font-semibold">${mCta}</td>
           <td class="p-3">${m.nota || ""}</td>
           <td class="p-3 text-right whitespace-nowrap font-bold ${val >= 0 ? "text-emerald-700" : "text-red-600"}">${Q(val)}</td>
           <td class="p-3 text-right whitespace-nowrap text-indigo-700">${sat > 0 ? Q(sat) : "-"}</td>
           <td class="p-3 text-center"><button data-del="${m.id}" class="text-slate-400 hover:text-red-600"><i class="fa-solid fa-trash"></i></button></td>
         `;
 
-        if (m.negocio === "osmotec") tbodyO.appendChild(tr);
-        else if (m.negocio === "farmahorro") tbodyF.appendChild(tr);
+        if (mNeg === "osmotec") tbodyO.appendChild(tr);
+        else if (mNeg === "farmahorro") tbodyF.appendChild(tr);
       });
 
       document.querySelectorAll("[data-del]").forEach(btn => {
@@ -1321,6 +1313,11 @@
       document.getElementById("fBancoReal").textContent = Q(fBanco);
       document.getElementById("fDepositadoMes").textContent = Q(fDepMes);
       document.getElementById("fComisionMes").textContent = Q(fComMes);
+
+      document.getElementById("repOVigCaja").textContent = Q(oCaja);
+      document.getElementById("repOVigBanco").textContent = Q(oBanco);
+      document.getElementById("repFVigCaja").textContent = Q(fCaja);
+      document.getElementById("repFVigBanco").textContent = Q(fBanco);
 
       document.getElementById("rCajaGlobal").textContent = Q(oCaja + fCaja);
       document.getElementById("rBancosGlobal").textContent = Q(oBanco + fBanco);
