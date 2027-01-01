@@ -1,4 +1,4 @@
-const CACHE_NAME = "finanzas-2027-v1.0.3";
+const CACHE_NAME = "finanzas-2027-v1.0.4";
 const ASSETS = [
   "./",
   "./index.html",
@@ -41,7 +41,7 @@ self.addEventListener("fetch", (event) => {
 
   if (esHtmlOManifest) {
     event.respondWith(
-      fetch(req)
+      fetch(req, { cache: "no-store" })
         .then((res) => {
           const copia = res.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(req, copia));
