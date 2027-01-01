@@ -348,7 +348,7 @@
               </div>
               <input id="fNota" type="text" placeholder="Nota (ej. Cierre del día)" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
               <p id="fEstadoMsg" class="text-xs font-semibold hidden"></p>
-              <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-sm">Guardar Cierre</button>
+              <button id="btnGuardarFarma" type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-sm">Guardar Cierre</button>
             </form>
           </div>
 
@@ -672,7 +672,7 @@
     </section>
   </div>
 
-  <!-- MODALES -->
+  <!-- MODALES (sin cambios) -->
   <div id="modalAbono" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
     <div class="bg-white rounded-2xl p-5 w-full max-w-sm shadow-xl">
       <h3 class="font-bold text-base mb-1">Abonar Deuda OSMOTEC</h3>
@@ -884,16 +884,29 @@
       el.classList.remove("hidden");
     }
 
-    function confirmarCierreDuplicado(negocio, fecha) {
+    let fiadosData = [];
+    let fiadosFarmaData = [];
+    let gastosFijosData = [];
+    let ultimosMovimientos = [];
+
+    function confirmarCierreDuplicado(negocio, fecha, estadoId) {
       const existentes = ultimosMovimientos.filter(
         m => norm(m.negocio) === negocio && m.fecha === fecha && norm(m.categoria) === "venta"
       );
       if (existentes.length === 0) return true;
       const suma = existentes.reduce((acc, m) => acc + Math.max(0, Number(m.monto || 0)), 0);
       const nombreNeg = negocio === "osmotec" ? "OSMOTEC" : "Farmahorro";
-      return confirm(
-        `Ya existe ${existentes.length} registro(s) de venta/cierre para ${nombreNeg} el ${fecha} (acumulado ${Q(suma)}).\n¿Deseas guardar otro cierre en esa misma fecha?`
-      );
+      try {
+        const ok = confirm(
+          `Ya existe ${existentes.length} registro(s) de venta/cierre para ${nombreNeg} el ${fecha} (acumulado ${Q(suma)}).\n¿Deseas guardar otro cierre en esa misma fecha?`
+        );
+        if (!ok) {
+          mostrarEstado(estadoId, "Guardado cancelado: ya existe un cierre para esa fecha.", true);
+        }
+        return ok;
+      } catch (_) {
+        return true;
+      }
     }
 
     function actualizarPreviewFarma() {
@@ -930,11 +943,6 @@
         window.scrollTo({ top: 0, behavior: "smooth" });
       });
     });
-
-    let fiadosData = [];
-    let fiadosFarmaData = [];
-    let gastosFijosData = [];
-    let ultimosMovimientos = [];
 
     function obtenerMovimientosFiltrados() {
       const neg = document.getElementById("filtroNegocio").value;
@@ -1056,13 +1064,19 @@
       hace90.setDate(hace90.getDate() - 90);
       const corte = fechaLocalISO(hace90);
 
-      onSnapshot(query(collection(db, "movimientos"), orderBy("fecha", "desc")), (snap) => {
-        ultimosMovimientos = snap.docs
-          .map(d => ({ id: d.id, ...d.data() }))
-          .filter(m => (m.fecha || "") >= corte);
-        renderTodo(ultimosMovimientos);
-        renderBitacoraReporte();
-      });
+      onSnapshot(
+        query(collection(db, "movimientos"), orderBy("fecha", "desc")),
+        (snap) => {
+          ultimosMovimientos = snap.docs
+            .map(d => ({ id: d.id, ...d.data() }))
+            .filter(m => (m.fecha || "") >= corte);
+          renderTodo(ultimosMovimientos);
+          renderBitacoraReporte();
+        },
+        (err) => {
+          mostrarEstado("fEstadoMsg", "Error leyendo movimientos: " + err.message, true);
+        }
+      );
 
       onSnapshot(collection(db, "fiados_osmotec"), (snap) => {
         fiadosData = snap.docs
@@ -1514,12 +1528,16 @@
           monto: -impuestoSat, montoSat: 0, nota: `Pago SAT 5% (${satCuenta === "caja" ? "Efectivo" : "Banrural"}): ${nota}`
         });
       }
-      if (lote.length === 0) return;
+      if (lote.length === 0) {
+        mostrarEstado("oEstadoMsg", "Ingresa un monto mayor a 0 para guardar.", true);
+        return;
+      }
 
       const hayVenta = lote.some(m => m.categoria === "venta");
-      if (hayVenta && !confirmCierreDuplicado("osmotec", fecha)) return;
+      if (hayVenta && !confirmCierreDuplicado("osmotec", fecha, "oEstadoMsg")) return;
 
       try {
+        mostrarEstado("oEstadoMsg", "Guardando en Firestore...");
         await guardarLoteMovimientos(lote);
         mostrarEstado("oEstadoMsg", `Guardado: Caja ${Q(ef)} | Banrural ${Q(ban)}${impuestoSat > 0 ? ` | SAT -${Q(impuestoSat)}` : ""}`);
         e.target.reset();
@@ -1670,6 +1688,7 @@
 
     document.getElementById("formFarmaVenta").addEventListener("submit", async (e) => {
       e.preventDefault();
+      const btn = document.getElementById("btnGuardarFarma");
       const fecha = document.getElementById("fFecha").value;
       const cierre = parseFloat(document.getElementById("fCierreTotal").value) || 0;
       const posInput = parseFloat(document.getElementById("fPos").value) || 0;
@@ -1717,10 +1736,18 @@
           monto: -impuestoSat, montoSat: 0, nota: `Pago SAT 5% (${satCuenta === "caja" ? "Efectivo" : "BAC"}): ${nota}`
         });
       }
-      if (lote.length === 0) return;
+      if (lote.length === 0) {
+        mostrarEstado("fEstadoMsg", "Ingresa un Total de Cierre mayor a 0 para guardar.", true);
+        return;
+      }
 
       const hayVenta = lote.some(m => m.categoria === "venta");
-      if (hayVenta && !confirmCierreDuplicado("farmahorro", fecha)) return;
+      if (hayVenta && !confirmCierreDuplicado("farmahorro", fecha, "fEstadoMsg")) return;
+
+      btn.disabled = true;
+      const origTxt = btn.textContent;
+      btn.textContent = "Guardando...";
+      mostrarEstado("fEstadoMsg", "Enviando cierre a Firestore...");
 
       try {
         await guardarLoteMovimientos(lote);
@@ -1734,6 +1761,9 @@
         document.getElementById("fPreviewSat").textContent = "Q 0.00";
       } catch (err) {
         mostrarEstado("fEstadoMsg", "Error al guardar en Firestore: " + err.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = origTxt;
       }
     });
 
