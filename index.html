@@ -873,7 +873,12 @@
         const ref = doc(colRef);
         batch.set(ref, m);
       });
-      await batch.commit();
+
+      const timeout = new Promise((_, reject) =>
+        setTimeout(() => reject(new Error("TIMEOUT_SYNC")), 6000)
+      );
+
+      await Promise.race([batch.commit(), timeout]);
     }
 
     function mostrarEstado(id, texto, esError = false) {
@@ -1534,7 +1539,7 @@
       }
 
       const hayVenta = lote.some(m => m.categoria === "venta");
-      if (hayVenta && !confirmCierreDuplicado("osmotec", fecha, "oEstadoMsg")) return;
+      if (hayVenta && !confirmarCierreDuplicado("osmotec", fecha, "oEstadoMsg")) return;
 
       try {
         mostrarEstado("oEstadoMsg", "Guardando en Firestore...");
@@ -1547,7 +1552,10 @@
         document.getElementById("oSat").value = "0";
         document.getElementById("oPreviewSat").textContent = "Q 0.00";
       } catch (err) {
-        mostrarEstado("oEstadoMsg", "Error al guardar en Firestore: " + err.message, true);
+        const msg = err && err.message === "TIMEOUT_SYNC"
+          ? "Sin confirmación de red en 6s (se reintentará con tu caché local)."
+          : "Error al guardar en Firestore: " + err.message;
+        mostrarEstado("oEstadoMsg", msg, true);
       }
     });
 
@@ -1742,7 +1750,7 @@
       }
 
       const hayVenta = lote.some(m => m.categoria === "venta");
-      if (hayVenta && !confirmCierreDuplicado("farmahorro", fecha, "fEstadoMsg")) return;
+      if (hayVenta && !confirmarCierreDuplicado("farmahorro", fecha, "fEstadoMsg")) return;
 
       btn.disabled = true;
       const origTxt = btn.textContent;
@@ -1760,7 +1768,10 @@
         actualizarPreviewFarma();
         document.getElementById("fPreviewSat").textContent = "Q 0.00";
       } catch (err) {
-        mostrarEstado("fEstadoMsg", "Error al guardar en Firestore: " + err.message, true);
+        const msg = err && err.message === "TIMEOUT_SYNC"
+          ? "Sin confirmación de red en 6s (se reintentará con tu caché local)."
+          : "Error al guardar en Firestore: " + err.message;
+        mostrarEstado("fEstadoMsg", msg, true);
       } finally {
         btn.disabled = false;
         btn.textContent = origTxt;
