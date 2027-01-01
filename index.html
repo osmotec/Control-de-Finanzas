@@ -32,7 +32,7 @@
 
     @media print {
       @page { size: letter portrait; margin: 0.55in; }
-      .no-print, [data-del], [data-abonar], [data-abonar-farma], [data-pagar-fijo], [data-del-fijo] { display: none !important; }
+      .no-print, [data-del], [data-abonar], [data-abonar-farma], [data-pagar-fijo], [data-del-fijo], [data-edit-fecha] { display: none !important; }
       body { background: #ffffff !important; padding: 0 !important; margin: 0 !important; color: #0f172a !important; }
       #appScreen { max-width: 100% !important; padding: 0 !important; }
       .print-header { display: block !important; border-bottom: 2px solid #0f172a; padding-bottom: 10px; margin-bottom: 14px; }
@@ -467,9 +467,6 @@
           <p class="text-xs text-slate-500">Liquidez vigente (90 días), desempeño por negocio en el rango y bitácora</p>
         </div>
         <div class="flex flex-wrap items-center gap-2 no-print">
-          <button type="button" id="btnMigrarSaldosDic" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition flex items-center gap-1.5">
-            <i class="fa-solid fa-calendar-check"></i> Pasar Saldos Dic → 2027-01-01
-          </button>
           <input id="anioLimpieza" type="number" min="2020" max="2099" class="w-20 px-2.5 py-2 rounded-lg border border-red-300 text-xs font-bold text-red-700 bg-red-50" title="Año a respaldar y limpiar" />
           <button type="button" id="btnLimpiezaAnual" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition flex items-center gap-1.5">
             <i class="fa-solid fa-broom"></i> Limpieza Anual (CSV)
@@ -655,6 +652,7 @@
                 <th class="p-3">Detalle</th>
                 <th class="p-3 text-right">Monto</th>
                 <th class="p-3 text-right">SAT Base</th>
+                <th class="p-3 text-center no-print">Fecha</th>
               </tr>
             </thead>
             <tbody id="tablaReporte" class="divide-y divide-slate-100"></tbody>
@@ -750,7 +748,7 @@
     import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
     import {
       initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
-      collection, onSnapshot, query, orderBy, where, getDocs, deleteDoc, doc, writeBatch
+      collection, onSnapshot, query, orderBy, where, getDocs, deleteDoc, updateDoc, doc, writeBatch
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
@@ -955,6 +953,21 @@
       });
     }
 
+    async function editarFechaMovimiento(id, fechaActual) {
+      const nuevaFecha = prompt("Nueva fecha (AAAA-MM-DD):", fechaActual || hoyISO());
+      if (!nuevaFecha) return;
+      const limpia = nuevaFecha.trim();
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(limpia)) {
+        alert("Usa el formato AAAA-MM-DD, por ejemplo 2027-01-01.");
+        return;
+      }
+      try {
+        await updateDoc(doc(db, "movimientos", id), { fecha: limpia });
+      } catch (err) {
+        alert("No se pudo actualizar la fecha: " + err.message);
+      }
+    }
+
     function renderBitacoraReporte() {
       const filtrados = obtenerMovimientosFiltrados();
       const tbody = document.getElementById("tablaReporte");
@@ -991,8 +1004,13 @@
           <td class="p-3">${m.nota || ""}</td>
           <td class="p-3 text-right whitespace-nowrap font-bold ${val >= 0 ? "text-emerald-700" : "text-red-600"}">${Q(val)}</td>
           <td class="p-3 text-right whitespace-nowrap text-indigo-700">${Number(m.montoSat || 0) > 0 ? Q(m.montoSat) : "-"}</td>
+          <td class="p-3 text-center no-print"><button type="button" data-edit-fecha="${m.id}" data-fecha-actual="${m.fecha || ""}" class="text-slate-500 hover:text-indigo-700" title="Editar fecha"><i class="fa-solid fa-calendar-pen"></i></button></td>
         `;
         tbody.appendChild(tr);
+      });
+
+      tbody.querySelectorAll("[data-edit-fecha]").forEach(btn => {
+        btn.addEventListener("click", () => editarFechaMovimiento(btn.dataset.editFecha, btn.dataset.fechaActual));
       });
 
       document.getElementById("repOEntradas").textContent = Q(oEnt);
@@ -1221,35 +1239,8 @@
       }
     }
 
-    async function migrarSaldosDicA2027() {
-      const candidatos = ultimosMovimientos.filter(
-        m => norm(m.negocio) === "farmahorro" && norm(m.categoria) === "saldo_inicial" && m.fecha === "2026-12-01"
-      );
-      if (candidatos.length === 0) {
-        alert("No hay saldos iniciales de Farmahorro con fecha 2026-12-01 en la ventana vigente.");
-        return;
-      }
-      if (!confirm(`Se actualizarán ${candidatos.length} saldo(s) inicial(es) de Farmahorro de 2026-12-01 a 2027-01-01. ¿Continuar?`)) return;
-
-      const btn = document.getElementById("btnMigrarSaldosDic");
-      btn.disabled = true;
-      try {
-        const batch = writeBatch(db);
-        candidatos.forEach(m => {
-          batch.update(doc(db, "movimientos", m.id), { fecha: "2027-01-01" });
-        });
-        await batch.commit();
-        alert("Listo: los saldos iniciales de Farmahorro ahora tienen fecha 2027-01-01.");
-      } catch (err) {
-        alert("Error al migrar saldos: " + err.message);
-      } finally {
-        btn.disabled = false;
-      }
-    }
-
     document.getElementById("btnImprimirHeader").addEventListener("click", imprimirReporte);
     document.getElementById("btnExportarCsvHeader").addEventListener("click", exportarCsv);
-    document.getElementById("btnMigrarSaldosDic").addEventListener("click", migrarSaldosDicA2027);
     document.getElementById("btnLimpiezaAnual").addEventListener("click", ejecutarLimpiezaAnual);
 
     function renderTodo(lista) {
