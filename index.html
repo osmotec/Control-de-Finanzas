@@ -27,31 +27,43 @@
 
     .rango-btn.rango-active { background: #4f46e5; color: #ffffff; border-color: #4338ca; }
 
-    .print-header { display: none; }
+    .print-header, .print-footer { display: none; }
+    .print-keep { break-inside: avoid; page-break-inside: avoid; }
+
     @media print {
+      @page { size: letter portrait; margin: 0.55in; }
       .no-print, [data-del], [data-abonar], [data-abonar-farma], [data-pagar-fijo], [data-del-fijo] { display: none !important; }
-      body { background: #ffffff !important; padding-top: 0 !important; padding-bottom: 0 !important; }
-      .print-header { display: block !important; }
-      .mod-panel { display: block !important; }
+      body { background: #ffffff !important; padding: 0 !important; margin: 0 !important; color: #0f172a !important; }
+      #appScreen { max-width: 100% !important; padding: 0 !important; }
+      .print-header { display: block !important; border-bottom: 2px solid #0f172a; padding-bottom: 10px; margin-bottom: 14px; }
+      .print-footer { display: flex !important; justify-content: space-between; align-items: flex-end; margin-top: 24px; padding-top: 12px; border-top: 1px solid #cbd5e1; break-inside: avoid; page-break-inside: avoid; }
+      .mod-panel { display: none !important; }
       #mod-osmotec, #mod-farmahorro { display: none !important; }
       #mod-resumen { display: block !important; }
+      #mod-resumen > * { break-inside: avoid; page-break-inside: avoid; }
+      table { page-break-inside: auto; border-collapse: collapse; }
+      thead { display: table-header-group; }
+      tfoot { display: table-row-group; }
+      tr { break-inside: avoid; page-break-inside: avoid; }
       .shadow-sm, .shadow-lg { box-shadow: none !important; }
     }
   </style>
 </head>
-<body class="text-slate-800 pt-24 md:pt-0 pb-36 md:pb-12">
+<body class="text-slate-800 pt-24 md:pt-0 pb-40 md:pb-12">
 
   <!-- APP PRINCIPAL (ACCESO DIRECTO) -->
   <div id="appScreen" class="max-w-6xl mx-auto px-3 sm:px-5 pt-2 md:pt-4">
     <!-- Encabezado ejecutivo para impresión / PDF -->
-    <div class="print-header border-b-2 border-slate-900 pb-3 mb-4">
-      <div class="flex items-start justify-between">
+    <div class="print-header">
+      <div class="flex items-start justify-between gap-4">
         <div>
-          <h1 class="text-xl font-extrabold text-slate-900">Reporte Financiero Consolidado 2027</h1>
-          <p class="text-xs text-slate-600">OSMOTEC &amp; Farmahorro • Los Amates, Izabal, Guatemala • Pequeño Contribuyente</p>
+          <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Estado Consolidado de Liquidez y Movimientos</p>
+          <h1 class="text-lg font-extrabold text-slate-900">Control Financiero 2027 — OSMOTEC &amp; Farmahorro</h1>
+          <p class="text-xs text-slate-600">Los Amates, Izabal, Guatemala • SAT Pequeño Contribuyente</p>
         </div>
-        <div class="text-right text-xs text-slate-600">
+        <div class="text-right text-xs text-slate-600 shrink-0">
           <p><strong>Proyecto:</strong> finanzas-23a12</p>
+          <p><strong>Periodo:</strong> <span id="printPeriodo">Mes</span></p>
           <p><strong>Emitido:</strong> <span id="printFecha"></span></p>
         </div>
       </div>
@@ -252,7 +264,10 @@
       </div>
 
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="p-3.5 border-b border-slate-100 font-bold text-sm">Movimientos OSMOTEC (90 días)</div>
+        <div class="p-3.5 border-b border-slate-100 flex items-center justify-between gap-2">
+          <span class="font-bold text-sm">Movimientos OSMOTEC (<span id="oMesActivoLabel">Mes actual</span>)</span>
+          <span class="text-[11px] text-slate-500">Meses anteriores ocultos (ver en Reportes)</span>
+        </div>
         <div class="overflow-x-auto">
           <table class="w-full text-left text-xs">
             <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
@@ -428,7 +443,10 @@
       </div>
 
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="p-3.5 border-b border-slate-100 font-bold text-sm">Movimientos Farmahorro (90 días)</div>
+        <div class="p-3.5 border-b border-slate-100 flex items-center justify-between gap-2">
+          <span class="font-bold text-sm">Movimientos Farmahorro (<span id="fMesActivoLabel">Mes actual</span>)</span>
+          <span class="text-[11px] text-slate-500">Meses anteriores ocultos (ver en Reportes)</span>
+        </div>
         <div class="overflow-x-auto">
           <table class="w-full text-left text-xs">
             <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
@@ -452,21 +470,27 @@
     <!-- MÓDULO 3: REPORTES PROFESIONALES (CONSOLIDADO)        -->
     <!-- ===================================================== -->
     <section id="mod-resumen" class="mod-panel hidden space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-indigo-200 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-indigo-200 shadow-sm print-keep">
         <div>
-          <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 mb-1">
+          <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 mb-1 no-print">
             <i class="fa-solid fa-file-contract"></i> Reporte Ejecutivo
           </span>
           <h2 class="text-base font-extrabold text-slate-900">Resumen Consolidado &amp; Auditoría 2027</h2>
-          <p class="text-xs text-slate-500">Reportes por negocio (OSMOTEC y Farmahorro), liquidez real y bitácora filtrable</p>
+          <p class="text-xs text-slate-500">Liquidez vigente (90 días), desempeño por negocio en el rango y bitácora</p>
+        </div>
+        <div class="flex items-center gap-2 no-print">
+          <input id="anioLimpieza" type="number" min="2020" max="2099" class="w-20 px-2.5 py-2 rounded-lg border border-red-300 text-xs font-bold text-red-700 bg-red-50" title="Año a respaldar y limpiar" />
+          <button type="button" id="btnLimpiezaAnual" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition flex items-center gap-1.5">
+            <i class="fa-solid fa-broom"></i> Limpieza Anual (CSV)
+          </button>
         </div>
       </div>
 
       <!-- Reportes separados por negocio (del rango activo en la bitácora) -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 print-keep">
         <div class="bg-white p-5 rounded-2xl border border-blue-200 shadow-sm space-y-3">
           <div class="flex items-center justify-between">
-            <h3 class="text-sm font-extrabold text-blue-700"><i class="fa-solid fa-screwdriver-wrench mr-1"></i> Reporte OSMOTEC (Banrural)</h3>
+            <h3 class="text-sm font-extrabold text-blue-700"><i class="fa-solid fa-screwdriver-wrench mr-1"></i> OSMOTEC (Banrural)</h3>
             <span class="text-[11px] font-semibold text-slate-500">Rango filtrado</span>
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
@@ -491,7 +515,7 @@
 
         <div class="bg-white p-5 rounded-2xl border border-emerald-200 shadow-sm space-y-3">
           <div class="flex items-center justify-between">
-            <h3 class="text-sm font-extrabold text-emerald-700"><i class="fa-solid fa-notes-medical mr-1"></i> Reporte Farmahorro (BAC)</h3>
+            <h3 class="text-sm font-extrabold text-emerald-700"><i class="fa-solid fa-notes-medical mr-1"></i> Farmahorro (BAC)</h3>
             <span class="text-[11px] font-semibold text-slate-500">Rango filtrado</span>
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
@@ -515,11 +539,11 @@
         </div>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 print-keep">
         <div class="bg-white p-4 rounded-2xl border border-indigo-200 shadow-sm">
           <p class="text-[11px] font-bold text-indigo-700 uppercase">Efectivo Total en Cajas</p>
           <p id="rCajaGlobal" class="text-2xl font-extrabold text-slate-900 mt-1">Q 0.00</p>
-          <p class="text-[11px] text-slate-500 mt-1">OSMOTEC + Farmahorro</p>
+          <p class="text-[11px] text-slate-500 mt-1">Vigentes (90 días)</p>
         </div>
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
           <p class="text-[11px] font-bold text-slate-600 uppercase">Total en Bancos</p>
@@ -534,16 +558,16 @@
         <div class="bg-white p-4 rounded-2xl border border-violet-200 shadow-sm">
           <p class="text-[11px] font-bold text-violet-800 uppercase">SAT (5% Mes)</p>
           <p id="rSatImpuesto" class="text-2xl font-extrabold text-violet-700 mt-1">Q 0.00</p>
-          <p class="text-[11px] text-slate-500 mt-1">Declarado mes: <strong id="rSatMes">Q 0.00</strong></p>
+          <p class="text-[11px] text-slate-500 mt-1">Base mes: <strong id="rSatMes">Q 0.00</strong></p>
         </div>
       </div>
 
-      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4 print-keep">
         <div class="flex flex-wrap justify-between items-center gap-2">
-          <h3 class="text-sm font-bold text-slate-900">Comparativa por Negocio</h3>
-          <span class="text-xs text-slate-500">Tope anual Pequeño Contribuyente: Q150,000 (<strong id="rSatPct">0%</strong>)</span>
+          <h3 class="text-sm font-bold text-slate-900">Comparativa por Negocio (Liquidez Vigente)</h3>
+          <span class="text-xs text-slate-500">Tope anual SAT: Q150,000 (<strong id="rSatPct">0%</strong>)</span>
         </div>
-        <div class="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden">
+        <div class="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden no-print">
           <div id="rSatBar" class="bg-indigo-600 h-2.5 rounded-full transition-all" style="width: 0%"></div>
         </div>
         <div class="overflow-x-auto">
@@ -552,7 +576,7 @@
               <tr>
                 <th class="p-3">Negocio</th>
                 <th class="p-3">Banco</th>
-                <th class="p-3 text-right">Caja (Vueltos)</th>
+                <th class="p-3 text-right">Caja</th>
                 <th class="p-3 text-right">Banco</th>
                 <th class="p-3 text-right">Depositado (Mes)</th>
                 <th class="p-3 text-right">Fiado Pendiente</th>
@@ -591,8 +615,8 @@
         <div class="p-4 border-b border-slate-100 space-y-3">
           <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
             <div>
-              <h3 class="text-sm font-bold text-slate-900">Bitácora Consolidada de Movimientos</h3>
-              <p class="text-[11px] text-slate-500">Filtra por periodo, negocio, tipo o rango de fechas para auditar o exportar</p>
+              <h3 class="text-sm font-bold text-slate-900">Bitácora de Movimientos</h3>
+              <p id="avisoFiltroRango" class="text-[11px] text-slate-500">Mostrando el rango seleccionado; los saldos superiores reflejan los últimos 90 días.</p>
             </div>
             <div class="flex flex-wrap gap-1.5 no-print">
               <button type="button" data-rango="hoy" class="rango-btn px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50 transition">Hoy</button>
@@ -646,6 +670,17 @@
             </thead>
             <tbody id="tablaReporte" class="divide-y divide-slate-100"></tbody>
           </table>
+        </div>
+      </div>
+
+      <!-- Pie de firma para PDF -->
+      <div class="print-footer text-xs text-slate-600">
+        <div>
+          <p class="font-bold text-slate-900">Juan Carlos Garcia Morales</p>
+          <p>PROPIETARIO • OSMOTEC &amp; Farmahorro</p>
+        </div>
+        <div class="text-right">
+          <p>Documento generado por Control Financiero 2027</p>
         </div>
       </div>
     </section>
@@ -729,7 +764,7 @@
     import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
     import {
       initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
-      collection, onSnapshot, query, orderBy, deleteDoc, doc, writeBatch
+      collection, onSnapshot, query, orderBy, where, getDocs, deleteDoc, doc, writeBatch
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
@@ -794,31 +829,46 @@
     });
     document.getElementById("printFecha").textContent = new Date().toLocaleString("es-GT");
 
+    const mesActualISO = hoyISO().slice(0, 7);
+    const oMesLbl = document.getElementById("oMesActivoLabel");
+    const fMesLbl = document.getElementById("fMesActivoLabel");
+    if (oMesLbl) oMesLbl.textContent = mesActualISO;
+    if (fMesLbl) fMesLbl.textContent = mesActualISO;
+
+    const anioLimpiezaEl = document.getElementById("anioLimpieza");
+    if (anioLimpiezaEl) anioLimpiezaEl.value = String(new Date().getFullYear() - 1);
+
     function aplicarRangoReporte(rango) {
       const ahora = new Date();
       const hoy = hoyISO();
       const desdeEl = document.getElementById("filtroDesde");
       const hastaEl = document.getElementById("filtroHasta");
+      const periodoLbl = document.getElementById("printPeriodo");
 
       if (rango === "hoy") {
         desdeEl.value = hoy;
         hastaEl.value = hoy;
+        if (periodoLbl) periodoLbl.textContent = `Hoy (${hoy})`;
       } else if (rango === "semana") {
         const inicioSemana = new Date(ahora);
         inicioSemana.setDate(ahora.getDate() - 6);
         desdeEl.value = fechaLocalISO(inicioSemana);
         hastaEl.value = hoy;
+        if (periodoLbl) periodoLbl.textContent = `${desdeEl.value} a ${hoy}`;
       } else if (rango === "mes") {
         const inicioMes = new Date(ahora.getFullYear(), ahora.getMonth(), 1);
         const finMes = new Date(ahora.getFullYear(), ahora.getMonth() + 1, 0);
         desdeEl.value = fechaLocalISO(inicioMes);
         hastaEl.value = fechaLocalISO(finMes);
+        if (periodoLbl) periodoLbl.textContent = `Mes ${mesActualISO}`;
       } else if (rango === "anio") {
         desdeEl.value = `${ahora.getFullYear()}-01-01`;
         hastaEl.value = `${ahora.getFullYear()}-12-31`;
+        if (periodoLbl) periodoLbl.textContent = `Año ${ahora.getFullYear()}`;
       } else {
         desdeEl.value = "";
         hastaEl.value = "";
+        if (periodoLbl) periodoLbl.textContent = "Todo (90 días)";
       }
 
       document.querySelectorAll(".rango-btn").forEach(btn => {
@@ -847,6 +897,18 @@
       el.textContent = texto;
       el.className = `text-xs font-semibold ${esError ? "text-red-600" : "text-emerald-700"}`;
       el.classList.remove("hidden");
+    }
+
+    function confirmarCierreDuplicado(negocio, fecha) {
+      const existentes = ultimosMovimientos.filter(
+        m => m.negocio === negocio && m.fecha === fecha && m.categoria === "venta"
+      );
+      if (existentes.length === 0) return true;
+      const suma = existentes.reduce((acc, m) => acc + Math.max(0, Number(m.monto || 0)), 0);
+      const nombreNeg = negocio === "osmotec" ? "OSMOTEC" : "Farmahorro";
+      return confirm(
+        `Ya existe ${existentes.length} registro(s) de venta/cierre para ${nombreNeg} el ${fecha} (acumulado ${Q(suma)}).\n¿Deseas guardar otro cierre en esa misma fecha?`
+      );
     }
 
     function actualizarPreviewFarma() {
@@ -955,6 +1017,14 @@
       document.getElementById("repSalidas").textContent = Q(salidas);
       document.getElementById("repNeto").textContent = Q(entradas - salidas);
       document.getElementById("repCount").textContent = String(filtrados.length);
+
+      const aviso = document.getElementById("avisoFiltroRango");
+      if (aviso) {
+        const ocultos = ultimosMovimientos.length - filtrados.length;
+        aviso.textContent = ocultos > 0
+          ? `Mostrando ${filtrados.length} movimientos en el rango (${ocultos} fuera del filtro). Las tarjetas superiores reflejan los últimos 90 días.`
+          : `Mostrando todos los movimientos vigentes (${filtrados.length} registros en 90 días).`;
+      }
     }
 
     ["filtroNegocio", "filtroCategoria"].forEach(id => {
@@ -963,6 +1033,10 @@
     ["filtroDesde", "filtroHasta"].forEach(id => {
       document.getElementById(id).addEventListener("change", () => {
         document.querySelectorAll(".rango-btn").forEach(btn => btn.classList.remove("rango-active"));
+        const d = document.getElementById("filtroDesde").value || "inicio";
+        const h = document.getElementById("filtroHasta").value || "hoy";
+        const periodoLbl = document.getElementById("printPeriodo");
+        if (periodoLbl) periodoLbl.textContent = `${d} a ${h}`;
         renderBitacoraReporte();
       });
     });
@@ -1084,8 +1158,8 @@
       document.getElementById("printFecha").textContent = new Date().toLocaleString("es-GT");
       window.print();
     }
-    function exportarCsv() {
-      const lista = obtenerMovimientosFiltrados();
+
+    function descargarCsv(lista, nombreArchivo) {
       const filas = [["Fecha", "Negocio", "Cuenta", "Categoria", "Detalle", "Monto", "SAT"]];
       lista.forEach(m => {
         filas.push([m.fecha, m.negocio, m.cuenta, m.categoria, `"${(m.nota || "").replace(/"/g, '""')}"`, m.monto, m.montoSat || 0]);
@@ -1094,12 +1168,70 @@
       const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = `reporte-finanzas-2027-${hoyISO()}.csv`;
+      a.download = nombreArchivo;
       a.click();
+    }
+
+    function exportarCsv() {
+      descargarCsv(obtenerMovimientosFiltrados(), `reporte-finanzas-2027-${hoyISO()}.csv`);
+    }
+
+    async function ejecutarLimpiezaAnual() {
+      const anio = parseInt(document.getElementById("anioLimpieza").value, 10);
+      if (!anio || anio < 2020 || anio > 2099) {
+        alert("Ingresa un año válido (ejemplo: 2026).");
+        return;
+      }
+      const btn = document.getElementById("btnLimpiezaAnual");
+      btn.disabled = true;
+      const textoOrig = btn.innerHTML;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Buscando...';
+
+      try {
+        const inicio = `${anio}-01-01`;
+        const fin = `${anio}-12-31`;
+        const q = query(
+          collection(db, "movimientos"),
+          where("fecha", ">=", inicio),
+          where("fecha", "<=", fin)
+        );
+        const snap = await getDocs(q);
+        if (snap.empty) {
+          alert(`No se encontraron movimientos del año ${anio} en Firestore.`);
+          return;
+        }
+
+        const docs = snap.docs;
+        const datosCsv = docs.map(d => d.data());
+        descargarCsv(datosCsv, `respaldo-movimientos-${anio}.csv`);
+
+        const confirmText = prompt(
+          `Se descargó respaldo-movimientos-${anio}.csv (${docs.length} registros).\n` +
+          `No se tocarán fiados abiertos ni pagos fijos.\n\n` +
+          `Para eliminar definitivamente los ${docs.length} movimientos de ${anio} en Firestore, escribe: BORRAR`
+        );
+        if (confirmText !== "BORRAR") {
+          alert("Limpieza cancelada. Tu respaldo CSV quedó descargado.");
+          return;
+        }
+
+        for (let i = 0; i < docs.length; i += 450) {
+          const batch = writeBatch(db);
+          docs.slice(i, i + 450).forEach(d => batch.delete(d.ref));
+          await batch.commit();
+        }
+        alert(`Limpieza anual completada: se eliminaron ${docs.length} movimientos del año ${anio}.`);
+      } catch (err) {
+        alert("Error en Limpieza Anual: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = textoOrig;
+      }
     }
 
     document.getElementById("btnImprimirHeader").addEventListener("click", imprimirReporte);
     document.getElementById("btnExportarCsvHeader").addEventListener("click", exportarCsv);
+    document.getElementById("btnLimpiezaAnual").addEventListener("click", ejecutarLimpiezaAnual);
 
     function renderTodo(lista) {
       const mes = hoyISO().slice(0, 7);
@@ -1125,6 +1257,23 @@
           if (esAnio) satAnual += sat;
         }
 
+        if (m.negocio === "osmotec") {
+          if (m.cuenta === "caja") oCaja += val;
+          if (m.cuenta === "banrural") {
+            oBanco += val;
+            if (m.categoria === "deposito" && esMes) oDepMes += val;
+          }
+        } else if (m.negocio === "farmahorro") {
+          if (m.cuenta === "caja") fCaja += val;
+          if (m.cuenta === "bac") {
+            fBanco += val;
+            if (m.categoria === "deposito" && esMes) fDepMes += val;
+            if (m.categoria === "comision_bac" && esMes) fComMes += Math.abs(val);
+          }
+        }
+
+        if (!esMes) return;
+
         const etiqueta = m.categoria === "saldo_inicial"
           ? `<span class="px-2 py-0.5 rounded bg-slate-200 text-slate-800 font-bold">SALDO INICIAL</span>`
           : m.categoria === "deposito"
@@ -1148,22 +1297,8 @@
           <td class="p-3 text-center"><button data-del="${m.id}" class="text-slate-400 hover:text-red-600"><i class="fa-solid fa-trash"></i></button></td>
         `;
 
-        if (m.negocio === "osmotec") {
-          if (m.cuenta === "caja") oCaja += val;
-          if (m.cuenta === "banrural") {
-            oBanco += val;
-            if (m.categoria === "deposito" && esMes) oDepMes += val;
-          }
-          tbodyO.appendChild(tr);
-        } else if (m.negocio === "farmahorro") {
-          if (m.cuenta === "caja") fCaja += val;
-          if (m.cuenta === "bac") {
-            fBanco += val;
-            if (m.categoria === "deposito" && esMes) fDepMes += val;
-            if (m.categoria === "comision_bac" && esMes) fComMes += Math.abs(val);
-          }
-          tbodyF.appendChild(tr);
-        }
+        if (m.negocio === "osmotec") tbodyO.appendChild(tr);
+        else if (m.negocio === "farmahorro") tbodyF.appendChild(tr);
       });
 
       document.querySelectorAll("[data-del]").forEach(btn => {
@@ -1271,7 +1406,6 @@
       });
     }
 
-    // Gastos Fijos handlers
     async function agregarGastoFijo(negocio, conceptoId, montoId, diaId, formEl) {
       const concepto = document.getElementById(conceptoId).value.trim();
       const monto = parseFloat(document.getElementById(montoId).value) || 0;
@@ -1324,7 +1458,6 @@
       }
     });
 
-    // OSMOTEC handlers
     document.getElementById("formOsmoInicial").addEventListener("submit", async (e) => {
       e.preventDefault();
       const fecha = document.getElementById("oiFecha").value;
@@ -1365,11 +1498,17 @@
       }
       if (lote.length === 0) return;
 
+      const hayVenta = lote.some(m => m.categoria === "venta");
+      if (hayVenta && !confirmCierreDuplicado("osmotec", fecha)) return;
+
       try {
         await guardarLoteMovimientos(lote);
         mostrarEstado("oEstadoMsg", `Guardado: Caja ${Q(ef)} | Banrural ${Q(ban)}${impuestoSat > 0 ? ` | SAT -${Q(impuestoSat)}` : ""}`);
         e.target.reset();
         document.getElementById("oFecha").value = hoyISO();
+        document.getElementById("oEfectivo").value = "0";
+        document.getElementById("oBanrural").value = "0";
+        document.getElementById("oSat").value = "0";
         document.getElementById("oPreviewSat").textContent = "Q 0.00";
       } catch (err) {
         mostrarEstado("oEstadoMsg", "Error al guardar en Firestore: " + err.message, true);
@@ -1452,7 +1591,6 @@
       }
     });
 
-    // Farmahorro handlers
     document.getElementById("formFiadoFarma").addEventListener("submit", async (e) => {
       e.preventDefault();
       const monto = parseFloat(document.getElementById("fifMonto").value) || 0;
@@ -1563,11 +1701,17 @@
       }
       if (lote.length === 0) return;
 
+      const hayVenta = lote.some(m => m.categoria === "venta");
+      if (hayVenta && !confirmCierreDuplicado("farmahorro", fecha)) return;
+
       try {
         await guardarLoteMovimientos(lote);
         mostrarEstado("fEstadoMsg", `Guardado: Caja ${Q(efectivoCaja)} | BAC neto ${Q(posInput * 0.97)}${impuestoSat > 0 ? ` | SAT -${Q(impuestoSat)}` : ""}`);
         e.target.reset();
         document.getElementById("fFecha").value = hoyISO();
+        document.getElementById("fCierreTotal").value = "0";
+        document.getElementById("fPos").value = "0";
+        document.getElementById("fSat").value = "0";
         actualizarPreviewFarma();
         document.getElementById("fPreviewSat").textContent = "Q 0.00";
       } catch (err) {
