@@ -12,28 +12,6 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
-  <script>
-    (function () {
-      function mostrarBannerError(msg) {
-        var box = document.getElementById("debugErrBanner");
-        if (!box) {
-          box = document.createElement("div");
-          box.id = "debugErrBanner";
-          box.style.cssText =
-            "position:fixed;top:0;left:0;right:0;z-index:99999;background:#b91c1c;color:#fff;font-size:12px;font-weight:700;padding:10px 12px;word-break:break-word;box-shadow:0 4px 12px rgba(0,0,0,.35);";
-          document.documentElement.appendChild(box);
-        }
-        box.textContent = "ERROR APP: " + msg;
-      }
-      window.addEventListener("error", function (e) {
-        mostrarBannerError((e.message || "Error JS") + " (línea " + (e.lineno || "?") + ")");
-      });
-      window.addEventListener("unhandledrejection", function (e) {
-        var r = e.reason;
-        mostrarBannerError("Promesa: " + (r && r.message ? r.message : String(r)));
-      });
-    })();
-  </script>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
   <style>
