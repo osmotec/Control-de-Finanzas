@@ -466,7 +466,10 @@
           <h2 class="text-base font-extrabold text-slate-900">Resumen Consolidado &amp; Auditoría 2027</h2>
           <p class="text-xs text-slate-500">Liquidez vigente (90 días), desempeño por negocio en el rango y bitácora</p>
         </div>
-        <div class="flex items-center gap-2 no-print">
+        <div class="flex flex-wrap items-center gap-2 no-print">
+          <button type="button" id="btnMigrarSaldosDic" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition flex items-center gap-1.5">
+            <i class="fa-solid fa-calendar-check"></i> Pasar Saldos Dic → 2027-01-01
+          </button>
           <input id="anioLimpieza" type="number" min="2020" max="2099" class="w-20 px-2.5 py-2 rounded-lg border border-red-300 text-xs font-bold text-red-700 bg-red-50" title="Año a respaldar y limpiar" />
           <button type="button" id="btnLimpiezaAnual" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition flex items-center gap-1.5">
             <i class="fa-solid fa-broom"></i> Limpieza Anual (CSV)
@@ -1218,8 +1221,35 @@
       }
     }
 
+    async function migrarSaldosDicA2027() {
+      const candidatos = ultimosMovimientos.filter(
+        m => norm(m.negocio) === "farmahorro" && norm(m.categoria) === "saldo_inicial" && m.fecha === "2026-12-01"
+      );
+      if (candidatos.length === 0) {
+        alert("No hay saldos iniciales de Farmahorro con fecha 2026-12-01 en la ventana vigente.");
+        return;
+      }
+      if (!confirm(`Se actualizarán ${candidatos.length} saldo(s) inicial(es) de Farmahorro de 2026-12-01 a 2027-01-01. ¿Continuar?`)) return;
+
+      const btn = document.getElementById("btnMigrarSaldosDic");
+      btn.disabled = true;
+      try {
+        const batch = writeBatch(db);
+        candidatos.forEach(m => {
+          batch.update(doc(db, "movimientos", m.id), { fecha: "2027-01-01" });
+        });
+        await batch.commit();
+        alert("Listo: los saldos iniciales de Farmahorro ahora tienen fecha 2027-01-01.");
+      } catch (err) {
+        alert("Error al migrar saldos: " + err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
     document.getElementById("btnImprimirHeader").addEventListener("click", imprimirReporte);
     document.getElementById("btnExportarCsvHeader").addEventListener("click", exportarCsv);
+    document.getElementById("btnMigrarSaldosDic").addEventListener("click", migrarSaldosDicA2027);
     document.getElementById("btnLimpiezaAnual").addEventListener("click", ejecutarLimpiezaAnual);
 
     function renderTodo(lista) {
